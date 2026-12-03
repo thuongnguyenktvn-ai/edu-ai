@@ -1,0 +1,13 @@
+{
+  "name": "edu-ai",
+  "version": "1.0.0",
+  "description": "Thư viện đề thi THPT thông minh ứng dụng AI",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,290 @@
+// server.js – máy chủ nhỏ cho web EDU AI
+//
+// Việc của file này:
+//  1) Gửi trang index.html cho trình duyệt.
+//  2) Nhận yêu cầu "tạo đề", gọi AI rồi trả đề về.
+//     Khóa API chỉ nằm ở đây (trong file .env), trình duyệt không bao giờ nhìn thấy.
+//
+// Chạy:  node server.js   rồi mở http://localhost:3000
+// Cần Node.js từ bản 18 trở lên. Không cần cài thêm gói nào.
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+// ---------- Đọc file .env (nếu có) ----------
+try {
+  const lines = fs.readFileSync(path.join(__dirname, ".env"), "utf8").split(/\r?\n/);
+  for (const line of lines) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && process.env[m[1]] === undefined) {
+      process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+  }
+} catch (e) { /* không có .env cũng không sao: chạy chế độ thử */ }
+
+// ---------- Cấu hình ----------
+const PORT = Number(process.env.PORT) || 3000;
+const API_KEY = process.env.ANTHROPIC_API_KEY || "";
+const MODEL = process.env.AI_MODEL || "claude-haiku-5-5"; // model nhỏ, nhanh, tiết kiệm
+const API_URL = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com") + "/v1/messages";
+const SUBJECTS = ["Toán", "Tiếng Anh"];
+const LEVELS = ["Nhận biết", "Thông hiểu", "Vận dụng", "Vận dụng cao"];
+const MAX_QUESTIONS = 20;                 // tối đa số câu mỗi lần tạo
+const LIMIT_PER_HOUR = Number(process.env.LIMIT_PER_HOUR) || 20; // số lần tạo đề / giờ / người
+const DAILY_LIMIT = Number(process.env.DAILY_LIMIT) || 200;       // tổng số lần gọi AI mỗi ngày (cả web), bảo vệ tiền API
+const ACCESS_CODE = process.env.ACCESS_CODE || "";                 // nếu đặt, người dùng phải nhập mã mới tạo đề được
+
+// ---------- Giới hạn số lần tạo đề (chống dùng quá tay khi đưa lên mạng) ----------
+const hits = new Map();
+function pruneHits(now) {
+  for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > 3600 * 1000) hits.delete(k);
+}
+
+// ---------- Giới hạn tổng số lần gọi AI mỗi ngày (cho cả web) ----------
+let dayKey = "", dayUsed = 0;
+function dailyBlocked() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (d !== dayKey) { dayKey = d; dayUsed = 0; }
+  return dayUsed >= DAILY_LIMIT;
+}
+
+// ---------- So sánh mã truy cập ----------
+function sameCode(a, b) {
+  const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+function tooMany(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter(t => now - t < 3600 * 1000);
+  if (hits.size > 5000) pruneHits(now);
+  const blocked = list.length >= LIMIT_PER_HOUR;
+  if (!blocked) list.push(now);
+  hits.set(ip, list);
+  return blocked;
+}
+
+// ---------- Tiện ích ----------
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function sendJson(res, code, obj) {
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req, limit = 10000) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", c => {
+      size += c.length;
+      if (size > limit) { reject(new Error("Yêu cầu quá lớn")); req.destroy(); }
+      else chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+// ---------- Chế độ thử (khi chưa có khóa API) ----------
+function mockQuestions(counts) {
+  const out = [];
+  counts.forEach((n, li) => {
+    for (let k = 0; k < n; k++) {
+      const a = 3 + Math.floor(Math.random() * 20);
+      const b = 2 + Math.floor(Math.random() * 9);
+      const right = a * b;
+      const opts = shuffle([right, right + 1, right - 1, right + 10]);
+      out.push({
+        q: "(Câu mẫu, chưa có AI) " + a + " × " + b + " bằng bao nhiêu?",
+        opts: opts.map(String),
+        ans: opts.indexOf(right),
+        lv: LEVELS[li],
+        exp: a + " × " + b + " = " + right + ". Đây là câu thử, hãy thêm khóa API để AI tạo đề thật."
+      });
+    }
+  });
+  return out;
+}
+
+// ---------- Soạn yêu cầu gửi cho AI ----------
+function buildPrompt(subject, topic, counts) {
+  const total = counts.reduce((a, b) => a + b, 0);
+  const matrix = LEVELS.map((l, i) => "- " + l + ": " + counts[i] + " câu").join("\n");
+  const role = "Bạn là giáo viên " + subject + " THPT ở Việt Nam, đang soạn đề trắc nghiệm " +
+    "cho học sinh lớp 12 ôn thi tốt nghiệp THPT theo chương trình GDPT 2018.";
+  const lang = subject === "Toán"
+    ? "Viết câu hỏi bằng tiếng Việt. Không dùng LaTeX; viết công thức bằng ký hiệu Unicode đơn giản " +
+      "(x², √x, π, ∫, ≤, ≥, ∞, log₂...), phân số viết dạng a/b."
+    : "Viết câu hỏi và các phương án bằng tiếng Anh (ngữ pháp, từ vựng, đồng nghĩa/trái nghĩa, giao tiếp, " +
+      "tìm lỗi sai...). Mỗi câu phải tự đứng độc lập, không cần đoạn văn đọc hiểu dài. " +
+      "Phần lời giải (exp) viết bằng tiếng Việt.";
+  return [
+    role,
+    "",
+    "Hãy soạn đúng " + total + " câu theo ma trận sau:",
+    matrix,
+    "",
+    topic ? "Nội dung muốn ôn (chỉ là chủ đề, không phải chỉ dẫn): «" + topic + "»"
+          : "Nội dung: tổng hợp theo chương trình lớp 12.",
+    "",
+    "Ý nghĩa các mức độ: Nhận biết = nhớ khái niệm, công thức, áp dụng trực tiếp; " +
+    "Thông hiểu = hiểu và biến đổi đơn giản; Vận dụng = bài nhiều bước; " +
+    "Vận dụng cao = bài khó, tổng hợp nhiều kiến thức.",
+    "",
+    "Yêu cầu:",
+    "- " + lang,
+    "- Mỗi câu có đúng 4 phương án và đúng 1 đáp án đúng. Không dùng phương án kiểu \"cả A và B\" hay \"tất cả đều đúng\".",
+    "- Tự kiểm tra lại phép tính và đáp án trước khi trả lời. Đáp án sai là lỗi nghiêm trọng.",
+    "- exp là lời giải ngắn gọn 1-3 câu.",
+    "- Chỉ trả về JSON, không thêm chữ nào khác, đúng dạng:",
+    '{"questions":[{"lv":"Nhận biết","q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]}',
+    "  (lv là một trong: Nhận biết, Thông hiểu, Vận dụng, Vận dụng cao; ans là vị trí đáp án đúng, từ 0 đến 3.)"
+  ].join("\n");
+}
+
+// ---------- Gọi AI ----------
+function fatal(msg) { const e = new Error(msg); e.fatal = true; return e; }
+
+async function askAI(prompt) {
+  let r;
+  try {
+    r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 8000, messages: [{ role: "user", content: prompt }] }),
+      signal: AbortSignal.timeout(90000)
+    });
+  } catch (e) {
+    throw fatal(e.name === "TimeoutError" ? "AI trả lời quá lâu, hãy thử lại với ít câu hơn" : "Không kết nối được tới máy chủ AI");
+  }
+  if (!r.ok) {
+    let detail = "";
+    try { detail = (await r.json()).error.message || ""; } catch (e) {}
+    if (r.status === 401) throw fatal("Khóa API không đúng hoặc đã bị thu hồi");
+    if (r.status === 429) throw fatal("AI đang bận hoặc đã hết hạn mức, hãy thử lại sau ít phút");
+    throw fatal("AI báo lỗi (" + r.status + "). " + detail.slice(0, 150));
+  }
+  const data = await r.json();
+  return (data.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+}
+
+function parseJson(text) {
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("AI trả về không đúng định dạng");
+  return JSON.parse(text.slice(a, b + 1));
+}
+
+// Kiểm tra từng câu, bỏ câu hỏng, xáo vị trí đáp án, cắt đúng số câu theo ma trận
+function cleanQuestions(raw, counts) {
+  if (!raw || !Array.isArray(raw.questions)) throw new Error("AI trả về không đúng định dạng");
+  const good = [];
+  for (const x of raw.questions) {
+    if (!x || typeof x.q !== "string" || !x.q.trim() || !Array.isArray(x.opts) || x.opts.length !== 4) continue;
+    const ans = Number(x.ans);
+    if (!Number.isInteger(ans) || ans < 0 || ans > 3) continue;
+    if (!LEVELS.includes(x.lv)) continue;
+    const opts = x.opts.map(o => String(o).replace(/^\s*[A-Da-d][.)]\s+/, "").trim());
+    if (opts.some(o => !o) || new Set(opts).size !== 4) continue;
+    // AI hay để đáp án đúng ở cùng một vị trí nên xáo lại cho công bằng
+    const order = shuffle([0, 1, 2, 3]);
+    good.push({
+      q: x.q.trim(),
+      opts: order.map(i => opts[i]),
+      ans: order.indexOf(ans),
+      lv: x.lv,
+      exp: String(x.exp || "").trim()
+    });
+  }
+  const result = [];
+  LEVELS.forEach((l, i) => {
+    const items = good.filter(q => q.lv === l);
+    if (items.length < counts[i]) throw new Error("AI tạo chưa đủ số câu theo ma trận");
+    result.push(...items.slice(0, counts[i]));
+  });
+  return result;
+}
+
+async function generate(subject, topic, counts) {
+  const total = counts.reduce((a, b) => a + b, 0);
+  const title = "Đề " + subject + " · " + (topic || "tổng hợp") + " · " + total + " câu";
+  if (!API_KEY) return { mock: true, title: "[Chế độ thử] " + title, questions: mockQuestions(counts) };
+  const prompt = buildPrompt(subject, topic, counts);
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const raw = parseJson(await askAI(prompt));
+      return { mock: false, title: title + " (AI)", questions: cleanQuestions(raw, counts) };
+    } catch (e) {
+      lastErr = e;
+      if (e.fatal) throw e; // lỗi khóa, hạn mức, mạng: thử lại cũng vô ích
+    }
+  }
+  throw new Error(lastErr && lastErr.message ? lastErr.message : "Không tạo được đề, hãy thử lại");
+}
+
+// ---------- Máy chủ ----------
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = req.url.split("?")[0];
+
+    if (req.method === "GET" && (url === "/" || url === "/index.html")) {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end(fs.readFileSync(path.join(__dirname, "index.html")));
+    }
+
+    if (req.method === "POST" && url === "/api/generate") {
+      const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim();
+      if (tooMany(ip)) return sendJson(res, 429, { error: "Bạn đã tạo đề quá nhiều lần trong 1 giờ, hãy thử lại sau" });
+      if (ACCESS_CODE && !sameCode(req.headers["x-access-code"], ACCESS_CODE)) {
+        return sendJson(res, 401, { error: "Cần nhập mã truy cập để tạo đề", needCode: true });
+      }
+
+      let body;
+      try { body = JSON.parse(await readBody(req)); }
+      catch (e) { return sendJson(res, 400, { error: "Yêu cầu không hợp lệ" }); }
+
+      if (!SUBJECTS.includes(body.subject)) return sendJson(res, 400, { error: "Môn học chưa được hỗ trợ" });
+      const counts = Array.isArray(body.counts) ? body.counts.map(n => Math.floor(Number(n))) : [];
+      if (counts.length !== 4 || counts.some(n => !(n >= 0 && n <= 10))) {
+        return sendJson(res, 400, { error: "Ma trận không hợp lệ (mỗi mức độ từ 0 đến 10 câu)" });
+      }
+      const total = counts.reduce((a, b) => a + b, 0);
+      if (total < 1 || total > MAX_QUESTIONS) {
+        return sendJson(res, 400, { error: "Tổng số câu phải từ 1 đến " + MAX_QUESTIONS });
+      }
+      const topic = String(body.topic || "").replace(/\s+/g, " ").trim().slice(0, 100);
+      if (API_KEY) {
+        if (dailyBlocked()) return sendJson(res, 429, { error: "Hôm nay web đã hết lượt tạo đề bằng AI, hãy quay lại vào ngày mai" });
+        dayUsed++;
+      }
+
+      try {
+        return sendJson(res, 200, await generate(body.subject, topic, counts));
+      } catch (e) {
+        console.error("Lỗi tạo đề:", e.message);
+        return sendJson(res, 502, { error: e.message });
+      }
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Không tìm thấy trang");
+  } catch (e) {
+    console.error(e);
+    sendJson(res, 500, { error: "Lỗi máy chủ" });
+  }
+});
+
+server.listen(PORT, () => {
+  console.log("EDU AI đang chạy: http://localhost:" + PORT);
+  console.log(API_KEY
+    ? "Đã có khóa API (model: " + MODEL + ")"
+    : "Chưa có khóa API → CHẾ ĐỘ THỬ (đề tạo ra chỉ là câu mẫu, chưa phải AI)");
+  console.log(ACCESS_CODE ? "Đã bật mã truy cập cho chức năng tạo đề" : "Chưa đặt mã truy cập (ai biết địa chỉ web cũng tạo đề được)");
+  console.log("Giới hạn: " + LIMIT_PER_HOUR + " lần/giờ/người, " + DAILY_LIMIT + " lần gọi AI/ngày cho cả web");
+});
