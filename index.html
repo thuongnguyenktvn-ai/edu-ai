@@ -91,6 +91,14 @@ h1{font-size:22px;margin:0 0 4px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .panel ol{padding-left:20px}
 .soon{display:inline-block;background:var(--warnbg);color:var(--warn);font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.rvset{border:0;padding:0;margin:0 0 12px;min-width:0}
+.rvset:disabled .btn,.rvset:disabled textarea,.rvset:disabled input,.rvset:disabled select{opacity:.75}
+.q textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;resize:vertical;min-width:0;color:var(--ink)}
+.ans-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.ans-row input[type=text],.ans-row input:not([type]){flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.ansr{display:flex;gap:4px;align-items:center;cursor:pointer;width:48px;flex:none}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);margin:6px 0 10px;cursor:pointer}
+code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:13px}
 footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
 </style>
 </head>
@@ -445,17 +453,190 @@ async function generate(retry) {
   }
 }
 
-// ====== TRANG SẮP CÓ ======
-function showSoon(kind) {
-  stopTimer(); state.exam = null; state.done = false; setNav(kind);
-  if (kind === "review") {
-    app.innerHTML =
-      '<h1>Kiểm duyệt</h1><span class="soon">Sẽ làm ở tuần 3</span>' +
-      '<div class="panel"><p>Dành cho giáo viên. Cách hoạt động dự kiến:</p><ol>' +
-      '<li>Xem danh sách đề nháp (do AI tạo hoặc do người dùng đóng góp).</li>' +
-      '<li>Sửa câu hỏi, đáp án, lời giải nếu có sai sót.</li>' +
-      '<li>Duyệt: đề được gắn nhãn "Đã kiểm duyệt" và đưa vào ngân hàng đề. Hoặc loại bỏ.</li></ol></div>';
+// ====== KIỂM DUYỆT (dành cho giáo viên) ======
+const TCODE_KEY = "eduai_tcode", RVNAME_KEY = "eduai_rvname";
+const rv = { authed: false };
+function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+async function checkTeacher(code) {
+  const res = await fetch("/api/teacher-check", { method: "POST", headers: { "x-teacher-code": code } });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, error: data.error || "Không kiểm tra được mã (mã " + res.status + ")" };
+}
+function onReviewPage() { const b = document.querySelector("#nav button.on"); return !!b && b.dataset.nav === "review"; }
+
+async function showReview() {
+  stopTimer(); state.exam = null; state.done = false; setNav("review");
+  if (location.protocol === "file:") {
+    app.innerHTML = '<h1>Kiểm duyệt</h1><div class="panel">Cần chạy máy chủ: gõ  node server.js  rồi mở http://localhost:3000 (không mở trực tiếp file index.html).</div>';
+    return;
   }
+  if (!rv.authed && lsGet(TCODE_KEY)) {
+    app.innerHTML = '<h1>Kiểm duyệt</h1><p class="sub">Đang kiểm tra mã giáo viên...</p>';
+    try { const r = await checkTeacher(lsGet(TCODE_KEY)); rv.authed = r.ok; if (!r.ok) lsSet(TCODE_KEY, ""); } catch (e) {}
+    if (!onReviewPage()) return;
+  }
+  if (!rv.authed) reviewLogin(""); else reviewHome("");
+}
+function reviewLogin(msg) {
+  app.innerHTML =
+    '<h1>Kiểm duyệt</h1>' +
+    '<p class="sub">Khu vực dành cho giáo viên. Nhập mã giáo viên để xem và duyệt đề nháp.</p>' +
+    '<div class="panel">' +
+      '<label class="fld">Mã giáo viên<input id="t-code" type="password" autocomplete="off" placeholder="Nhập mã giáo viên"></label>' +
+      '<div class="actions"><button class="btn" data-rv="login">Vào trang kiểm duyệt</button></div>' +
+      '<div class="meta" id="rv-msg" role="status" style="margin-top:10px;color:var(--bad)">' + esc(msg) + '</div>' +
+    '</div>';
+}
+async function doLogin() {
+  const code = document.getElementById("t-code").value.trim(), msg = document.getElementById("rv-msg");
+  if (!code) { msg.textContent = "Hãy nhập mã giáo viên."; return; }
+  msg.style.color = ""; msg.textContent = "Đang kiểm tra...";
+  try {
+    const r = await checkTeacher(code);
+    if (!onReviewPage()) return;
+    if (r.ok) { lsSet(TCODE_KEY, code); rv.authed = true; reviewHome(""); }
+    else { msg.style.color = "var(--bad)"; msg.textContent = r.error; }
+  } catch (e) { msg.style.color = "var(--bad)"; msg.textContent = "Chưa kết nối được máy chủ."; }
+}
+
+function reviewHome(note) {
+  const drafts = EXAMS.filter(e => e.ai && !e.verified), done = EXAMS.filter(e => e.verified);
+  app.innerHTML =
+    '<h1>Kiểm duyệt</h1>' +
+    '<p class="sub">Xem lại đề do AI tạo, sửa chỗ sai, rồi duyệt để gắn nhãn "Đã kiểm duyệt".</p>' +
+    (note ? '<div class="panel" style="margin-bottom:12px;background:var(--okbg);border-color:var(--ok)">' + esc(note) + '</div>' : '') +
+    '<div class="sect">Đề chờ kiểm duyệt (' + drafts.length + ')</div>' +
+    (drafts.length ? '<div class="grid">' + drafts.map(e =>
+      '<div class="card"><div><span class="tag">' + esc(e.subject) + '</span></div><h3>' + esc(e.title) + '</h3>' +
+      '<div class="meta">' + e.questions.length + ' câu · ' + e.minutes + ' phút</div>' +
+      '<button class="btn" data-rv="open" data-id="' + esc(e.id) + '">Xem xét và duyệt</button></div>').join("") + '</div>'
+      : '<div class="empty">Chưa có đề nháp nào. Hãy tạo đề ở mục Trợ lý AI trên chính trình duyệt này, rồi quay lại đây. Đề AI được lưu riêng trong từng trình duyệt.</div>') +
+    '<div class="sect">Đề đã kiểm duyệt (' + done.length + ')</div>' +
+    (done.length ? '<div class="grid">' + done.map(e =>
+      '<div class="card"><div><span class="tag">' + esc(e.subject) + '</span> <span class="badge ok">✓ Đã kiểm duyệt</span></div><h3>' + esc(e.title) + '</h3>' +
+      '<div class="meta">' + e.questions.length + ' câu · ' + (e.reviewer ? 'GV ' + esc(e.reviewer) : '') + (e.reviewedAt ? ' · ' + esc(String(e.reviewedAt).slice(0, 10)) : '') + (e.shared ? ' · trong kho chung' : ' · mới duyệt trên máy này') + '</div>' +
+      (e.shared ? '' : '<button class="btn ghost" data-rv="open" data-id="' + esc(e.id) + '">Xem / gỡ duyệt</button>') + '</div>').join("") + '</div>'
+      : '<div class="empty">Chưa có đề nào được duyệt.</div>') +
+    '<div class="panel" style="margin-top:16px"><b>Đưa đề đã duyệt vào kho chung cho mọi người</b><ol>' +
+      '<li>Bấm nút bên dưới để tải file <code>verified-exams.json</code> (gồm mọi đề đã duyệt).</li>' +
+      '<li>Trên GitHub, vào kho <code>edu-ai</code> → Add file → Upload files, kéo file này vào (cùng tên sẽ thay file cũ) → Commit changes.</li>' +
+      '<li>Chờ Render cập nhật vài phút, mọi người sẽ thấy đề có nhãn "Đã kiểm duyệt" trong Kho đề thi.</li></ol>' +
+      '<div class="actions"><button class="btn" data-rv="export"' + (done.length ? '' : ' disabled') + '>Tải verified-exams.json</button>' +
+      '<button class="btn ghost" data-rv="logout">Thoát chế độ giáo viên</button></div></div>';
+  window.scrollTo(0, 0);
+}
+
+function reviewExam(id) {
+  const e = EXAMS.find(x => x.id === id && x.ai); if (!e) return reviewHome("");
+  const g = e.verified;
+  app.innerHTML =
+    '<h1>' + esc(e.title) + '</h1>' +
+    '<p class="sub">' + (g ? 'Đề này đã được duyệt' + (e.reviewer ? ' bởi GV ' + esc(e.reviewer) : '') + '. Bạn có thể gỡ duyệt để sửa lại.' : 'Hãy tự giải lại từng câu, sửa chỗ sai, rồi tích "đã tự giải lại" ở mọi câu trước khi duyệt.') + '</p>' +
+    '<fieldset class="rvset"' + (g ? ' disabled' : '') + '>' +
+    e.questions.map((q, i) =>
+      '<div class="q"><div><b>Câu ' + (i + 1) + '.</b></div>' +
+      '<label class="fld">Nội dung câu hỏi<textarea data-f="q' + i + '" rows="3">' + esc(q.q) + '</textarea></label>' +
+      '<div class="meta" style="margin-bottom:6px">Chọn nút tròn ở đáp án đúng</div>' +
+      q.opts.map((o, j) =>
+        '<div class="ans-row"><label class="ansr"><input type="radio" name="ans' + i + '" value="' + j + '"' + (q.ans === j ? ' checked' : '') + '> <b>' + "ABCD"[j] + '</b></label>' +
+        '<input data-f="o' + i + '_' + j + '" value="' + esc(o) + '"></div>').join("") +
+      '<label class="fld" style="margin-top:8px">Mức độ<select data-f="lv' + i + '">' + LEVELS.map(l => '<option' + (q.lv === l ? ' selected' : '') + '>' + l + '</option>').join("") + '</select></label>' +
+      '<label class="fld">Lời giải<textarea data-f="e' + i + '" rows="2">' + esc(q.exp) + '</textarea></label>' +
+      '<label class="chk"><input type="checkbox" data-f="c' + i + '"' + (g ? ' checked' : '') + '> Tôi đã tự giải lại và đáp án đúng</label>' +
+      (g ? '' : '<div><button class="btn ghost" data-rv="delq" data-id="' + esc(e.id) + '" data-i="' + i + '">Xóa câu này</button></div>') +
+      '</div>').join("") +
+    '</fieldset>' +
+    (g
+      ? '<div class="actions"><button class="btn" data-rv="unapprove" data-id="' + esc(e.id) + '">Gỡ duyệt để sửa</button><button class="btn ghost" data-rv="back">Quay lại</button></div>'
+      : '<div class="panel"><label class="fld">Tên giáo viên duyệt<input id="rv-name" maxlength="60" placeholder="Ví dụ: Cô Lan" value="' + esc(lsGet(RVNAME_KEY)) + '"></label>' +
+        '<div class="actions"><button class="btn" data-rv="approve" data-id="' + esc(e.id) + '">Duyệt đề</button>' +
+        '<button class="btn ghost" data-rv="save" data-id="' + esc(e.id) + '">Lưu chỉnh sửa</button>' +
+        '<button class="btn ghost" data-rv="back">Quay lại</button>' +
+        '<button class="btn ghost" data-rv="reject" data-id="' + esc(e.id) + '">Loại bỏ đề</button></div>' +
+        '<div class="meta" id="rv-msg" role="status" style="margin-top:10px"></div></div>');
+  window.scrollTo(0, 0);
+}
+function rvMsg(t, bad) { const m = document.getElementById("rv-msg"); if (m) { m.style.color = bad ? "var(--bad)" : "var(--ok)"; m.textContent = t; } }
+function collectRaw(e) {
+  const g = k => document.querySelector('[data-f="' + k + '"]');
+  return e.questions.map((old, i) => {
+    const r = document.querySelector('input[name="ans' + i + '"]:checked');
+    return { q: g("q" + i).value.trim(), opts: [0, 1, 2, 3].map(j => g("o" + i + "_" + j).value.trim()), ans: r ? +r.value : old.ans, lv: g("lv" + i).value, exp: g("e" + i).value.trim() };
+  });
+}
+function validateQs(qs) {
+  for (let i = 0; i < qs.length; i++) {
+    const q = qs[i];
+    if (!q.q) return "Câu " + (i + 1) + ": chưa có nội dung câu hỏi.";
+    if (q.opts.some(o => !o)) return "Câu " + (i + 1) + ": còn phương án để trống.";
+    if (new Set(q.opts).size !== 4) return "Câu " + (i + 1) + ": có hai phương án giống nhau.";
+  }
+  return "";
+}
+function applyEdits(e, qs) { e.questions = qs; e.title = e.title.replace(/\d+ câu/, qs.length + " câu"); persistSaved(); }
+function exportVerified() {
+  const out = EXAMS.filter(e => e.verified).map(e => ({
+    id: e.id, subject: e.subject, type: e.type, title: e.title, minutes: e.minutes, reviewer: e.reviewer || "", reviewedAt: e.reviewedAt || "",
+    questions: e.questions.map(q => ({ q: q.q, opts: q.opts, ans: q.ans, lv: q.lv, exp: q.exp }))
+  }));
+  const blob = new Blob([JSON.stringify({ exams: out }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "verified-exams.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function reviewAction(t) {
+  const act = t.dataset.rv, id = t.dataset.id;
+  const e = id ? EXAMS.find(x => x.id === id && x.ai) : null;
+  if (act === "login") doLogin();
+  else if (act === "logout") { rv.authed = false; lsSet(TCODE_KEY, ""); reviewLogin(""); }
+  else if (act === "back") reviewHome("");
+  else if (act === "export") exportVerified();
+  else if (act === "open") reviewExam(id);
+  else if (act === "save" && e) {
+    const qs = collectRaw(e), err = validateQs(qs);
+    if (err) return rvMsg(err, true);
+    applyEdits(e, qs); rvMsg("Đã lưu chỉnh sửa.", false);
+  } else if (act === "delq" && e) {
+    if (e.questions.length <= 1) return rvMsg("Đề cần còn ít nhất 1 câu. Hãy loại bỏ cả đề nếu không dùng.", true);
+    if (!confirm("Xóa câu này khỏi đề?")) return;
+    const nm = document.getElementById("rv-name"); if (nm && nm.value.trim()) lsSet(RVNAME_KEY, nm.value.trim());
+    const qs = collectRaw(e); qs.splice(+t.dataset.i, 1);
+    applyEdits(e, qs); reviewExam(e.id);
+  } else if (act === "approve" && e) {
+    const qs = collectRaw(e), err = validateQs(qs);
+    if (err) return rvMsg(err, true);
+    const name = document.getElementById("rv-name").value.trim();
+    if (!name) return rvMsg("Hãy nhập tên giáo viên duyệt.", true);
+    const unchecked = qs.map((_, i) => i).filter(i => !document.querySelector('[data-f="c' + i + '"]').checked);
+    if (unchecked.length) return rvMsg("Còn " + unchecked.length + " câu chưa tích \"đã tự giải lại\" (câu " + unchecked.map(i => i + 1).join(", ") + ").", true);
+    lsSet(RVNAME_KEY, name);
+    applyEdits(e, qs);
+    e.verified = true; e.reviewer = name; e.reviewedAt = new Date().toISOString(); e.type = "Đề đã kiểm duyệt";
+    persistSaved(); reviewHome("Đã duyệt \"" + e.title + "\". Nhớ tải verified-exams.json và đưa lên GitHub để mọi người thấy.");
+  } else if (act === "unapprove" && e) {
+    if (!confirm("Gỡ nhãn đã kiểm duyệt của đề này?")) return;
+    e.verified = false; e.type = "Đề AI tạo"; persistSaved(); reviewExam(e.id);
+  } else if (act === "reject" && e) {
+    if (!confirm("Loại bỏ và xóa đề này khỏi trình duyệt?")) return;
+    EXAMS.splice(EXAMS.indexOf(e), 1); persistSaved(); reviewHome("Đã loại bỏ đề.");
+  }
+}
+
+// ====== KHO ĐỀ CHUNG (đề đã kiểm duyệt do máy chủ cung cấp) ======
+async function loadShared() {
+  if (location.protocol === "file:") return;
+  try {
+    const r = await fetch("/api/verified"); if (!r.ok) return;
+    const d = await r.json(); let added = false;
+    (d.exams || []).forEach(x => {
+      if (!EXAMS.some(e => e.id === x.id)) { EXAMS.push(Object.assign({}, x, { verified: true, shared: true, ai: false })); added = true; }
+    });
+    if (!added) return;
+    if (document.getElementById("cards")) showList();
+    else if (document.querySelector(".hero")) showHome();
+  } catch (err) {}
 }
 
 // ====== SỰ KIỆN ======
@@ -467,9 +648,11 @@ document.addEventListener("click", ev => {
     if (n === "home") showHome();
     else if (n === "list") { state.q = ""; state.subject = ""; state.type = ""; showList(); }
     else if (n === "ai") showAI();
-    else showSoon(n);
+    else if (n === "review") showReview();
   } else if (t.dataset.subj !== undefined) {
     state.q = ""; state.type = ""; state.subject = t.dataset.subj; showList();
+  } else if (t.dataset.rv) {
+    reviewAction(t);
   } else if (t.dataset.aigo) {
     generate();
   } else if (t.dataset.preset) {
@@ -499,6 +682,7 @@ document.addEventListener("input", ev => {
 });
 
 showHome();
+loadShared();
 </script>
 </body>
 </html>

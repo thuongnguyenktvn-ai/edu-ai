@@ -48,6 +48,7 @@ const LEVELS = ["Nhận biết", "Thông hiểu", "Vận dụng", "Vận dụng 
 const MAX_QUESTIONS = 20;                 // tối đa số câu mỗi lần tạo
 const LIMIT_PER_HOUR = Number(process.env.LIMIT_PER_HOUR) || 20; // số lần tạo đề / giờ / người
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT) || 200;       // tổng số lần gọi AI mỗi ngày (cả web), bảo vệ tiền API
+const TEACHER_CODE = process.env.TEACHER_CODE || "";               // mã dành cho giáo viên vào trang Kiểm duyệt
 const ACCESS_CODE = process.env.ACCESS_CODE || "";                 // nếu đặt, người dùng phải nhập mã mới tạo đề được
 
 // ---------- Giới hạn số lần tạo đề (chống dùng quá tay khi đưa lên mạng) ----------
@@ -287,6 +288,35 @@ async function generate(subject, topic, counts) {
   throw new Error(lastErr && lastErr.message ? lastErr.message : "Không tạo được đề, hãy thử lại");
 }
 
+
+// ---------- Kho đề đã kiểm duyệt (file verified-exams.json nằm cạnh server.js) ----------
+function loadVerified() {
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(path.join(__dirname, "verified-exams.json"), "utf8")); }
+  catch (e) { return []; }
+  const out = [];
+  for (const x of (raw && Array.isArray(raw.exams) ? raw.exams : [])) {
+    if (!x || typeof x.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(x.id)) continue;
+    if (typeof x.title !== "string" || !x.title.trim() || typeof x.subject !== "string" || !x.subject.trim()) continue;
+    const qs = [];
+    for (const q of (Array.isArray(x.questions) ? x.questions : [])) {
+      if (!q || typeof q.q !== "string" || !q.q.trim() || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+      const opts = q.opts.map(o => String(o).trim());
+      const ans = Number(q.ans);
+      if (opts.some(o => !o) || new Set(opts).size !== 4 || !Number.isInteger(ans) || ans < 0 || ans > 3 || !LEVELS.includes(q.lv)) continue;
+      qs.push({ q: q.q.trim(), opts, ans, lv: q.lv, exp: String(q.exp || "").trim() });
+    }
+    if (!qs.length) continue;
+    out.push({
+      id: x.id, subject: x.subject.trim().slice(0, 40), type: String(x.type || "Đề đã kiểm duyệt").slice(0, 40),
+      title: x.title.trim().slice(0, 200), minutes: Math.min(300, Math.max(1, Math.floor(Number(x.minutes)) || 10)),
+      reviewer: String(x.reviewer || "").slice(0, 80), reviewedAt: String(x.reviewedAt || "").slice(0, 40),
+      questions: qs
+    });
+  }
+  return out;
+}
+
 // ---------- Máy chủ ----------
 const server = http.createServer(async (req, res) => {
   try {
@@ -295,6 +325,19 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (url === "/" || url === "/index.html")) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(fs.readFileSync(path.join(__dirname, "index.html")));
+    }
+
+    if (req.method === "GET" && url === "/api/verified") {
+      res.setHeader("Cache-Control", "no-store");
+      return sendJson(res, 200, { exams: loadVerified() });
+    }
+
+    if (req.method === "POST" && url === "/api/teacher-check") {
+      const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim();
+      if (tooMany(ip + ":teacher")) return sendJson(res, 429, { error: "Thử quá nhiều lần, hãy đợi một lúc rồi thử lại" });
+      if (!TEACHER_CODE) return sendJson(res, 503, { error: "Máy chủ chưa đặt mã giáo viên (biến TEACHER_CODE)" });
+      if (!sameCode(req.headers["x-teacher-code"], TEACHER_CODE)) return sendJson(res, 401, { error: "Mã giáo viên chưa đúng" });
+      return sendJson(res, 200, { ok: true });
     }
 
     if (req.method === "POST" && url === "/api/generate") {
@@ -345,6 +388,7 @@ server.listen(PORT, () => {
     ? "Đã có khóa API (nhà cung cấp: " + PROVIDER + ", model: " + MODEL + ")"
     : "Chưa có khóa API → CHẾ ĐỘ THỬ (đề tạo ra chỉ là câu mẫu, chưa phải AI)");
   if (API_KEY && !MODEL) console.log("CẢNH BÁO: chưa đặt AI_MODEL cho " + PROVIDER + ", cần điền tên model.");
+  console.log(TEACHER_CODE ? "Đã bật mã giáo viên cho trang Kiểm duyệt" : "Chưa đặt TEACHER_CODE → trang Kiểm duyệt chưa dùng được");
   console.log(ACCESS_CODE ? "Đã bật mã truy cập cho chức năng tạo đề" : "Chưa đặt mã truy cập (ai biết địa chỉ web cũng tạo đề được)");
   console.log("Giới hạn: " + LIMIT_PER_HOUR + " lần/giờ/người, " + DAILY_LIMIT + " lần gọi AI/ngày cho cả web");
 });
