@@ -26,9 +26,23 @@ try {
 
 // ---------- Cấu hình ----------
 const PORT = Number(process.env.PORT) || 3000;
-const API_KEY = process.env.ANTHROPIC_API_KEY || "";
-const MODEL = process.env.AI_MODEL || "claude-haiku-5-5"; // model nhỏ, nhanh, tiết kiệm
-const API_URL = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com") + "/v1/messages";
+// Chọn nhà cung cấp AI: "anthropic" (Claude), "gemini" (Google) hoặc "openai".
+// Nếu không đặt AI_PROVIDER, máy chủ tự chọn theo khóa nào đang có.
+const KEYS = {
+  anthropic: process.env.ANTHROPIC_API_KEY || "",
+  gemini: process.env.GEMINI_API_KEY || "",
+  openai: process.env.OPENAI_API_KEY || ""
+};
+const PROVIDER = (process.env.AI_PROVIDER || "").toLowerCase().trim() ||
+  (KEYS.anthropic ? "anthropic" : KEYS.gemini ? "gemini" : KEYS.openai ? "openai" : "anthropic");
+const DEFAULT_MODELS = { anthropic: "claude-haiku-5-5", gemini: "gemini-3.8-flash", openai: "" };
+const API_KEY = KEYS[PROVIDER] || "";
+const MODEL = process.env.AI_MODEL || DEFAULT_MODELS[PROVIDER] || "";
+const BASE_URLS = {
+  anthropic: process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com",
+  gemini: process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com",
+  openai: process.env.OPENAI_BASE_URL || "https://api.openai.com"
+};
 const SUBJECTS = ["Toán", "Tiếng Anh"];
 const LEVELS = ["Nhận biết", "Thông hiểu", "Vận dụng", "Vận dụng cao"];
 const MAX_QUESTIONS = 20;                 // tối đa số câu mỗi lần tạo
@@ -151,13 +165,53 @@ function buildPrompt(subject, topic, counts) {
 // ---------- Gọi AI ----------
 function fatal(msg) { const e = new Error(msg); e.fatal = true; return e; }
 
+// Mỗi nhà cung cấp có cách gọi riêng: địa chỉ, cách gửi khóa, dạng yêu cầu, chỗ chứa câu trả lời.
+function buildRequest(prompt) {
+  if (PROVIDER === "gemini") {
+    return {
+      url: BASE_URLS.gemini + "/v1beta/models/" + encodeURIComponent(MODEL) + ":generateContent",
+      headers: { "content-type": "application/json", "x-goog-api-key": API_KEY },
+      body: { contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16000 } }
+    };
+  }
+  if (PROVIDER === "openai") {
+    return {
+      url: BASE_URLS.openai + "/v1/chat/completions",
+      headers: { "content-type": "application/json", "authorization": "Bearer " + API_KEY },
+      body: { model: MODEL, messages: [{ role: "user", content: prompt }], max_completion_tokens: 16000 }
+    };
+  }
+  return {
+    url: BASE_URLS.anthropic + "/v1/messages",
+    headers: { "content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
+    body: { model: MODEL, max_tokens: 8000, messages: [{ role: "user", content: prompt }] }
+  };
+}
+
+function extractText(data) {
+  if (PROVIDER === "gemini") {
+    const c = data.candidates && data.candidates[0];
+    if (!c || !c.content) {
+      const why = data.promptFeedback && data.promptFeedback.blockReason;
+      throw new Error(why ? "AI từ chối yêu cầu này (" + why + ")" : "AI không trả về nội dung");
+    }
+    return (c.content.parts || []).filter(p => typeof p.text === "string" && !p.thought).map(p => p.text).join("");
+  }
+  if (PROVIDER === "openai") {
+    const m = data.choices && data.choices[0] && data.choices[0].message;
+    if (!m || !m.content) throw new Error("AI không trả về nội dung");
+    return m.content;
+  }
+  return (data.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+}
+
 async function askAI(prompt) {
+  const req = buildRequest(prompt);
   let r;
   try {
-    r = await fetch(API_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 8000, messages: [{ role: "user", content: prompt }] }),
+    r = await fetch(req.url, {
+      method: "POST", headers: req.headers, body: JSON.stringify(req.body),
       signal: AbortSignal.timeout(90000)
     });
   } catch (e) {
@@ -165,13 +219,18 @@ async function askAI(prompt) {
   }
   if (!r.ok) {
     let detail = "";
-    try { detail = (await r.json()).error.message || ""; } catch (e) {}
-    if (r.status === 401) throw fatal("Khóa API không đúng hoặc đã bị thu hồi");
+    try {
+      const j = await r.json();
+      detail = (j.error && j.error.message) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.message) || "";
+    } catch (e) {}
+    // Gemini báo khóa sai bằng mã 400 kèm chữ "API key"
+    const badKey = r.status === 401 || r.status === 403 || (r.status === 400 && /api key/i.test(detail));
+    if (badKey) throw fatal("Khóa API không đúng, đã bị thu hồi hoặc chưa được cấp quyền");
+    if (r.status === 404 && PROVIDER !== "anthropic") throw fatal("Không tìm thấy model \"" + MODEL + "\", hãy kiểm tra biến AI_MODEL");
     if (r.status === 429) throw fatal("AI đang bận hoặc đã hết hạn mức, hãy thử lại sau ít phút");
     throw fatal("AI báo lỗi (" + r.status + "). " + detail.slice(0, 150));
   }
-  const data = await r.json();
-  return (data.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+  return extractText(await r.json());
 }
 
 function parseJson(text) {
@@ -283,8 +342,9 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log("EDU AI đang chạy: http://localhost:" + PORT);
   console.log(API_KEY
-    ? "Đã có khóa API (model: " + MODEL + ")"
+    ? "Đã có khóa API (nhà cung cấp: " + PROVIDER + ", model: " + MODEL + ")"
     : "Chưa có khóa API → CHẾ ĐỘ THỬ (đề tạo ra chỉ là câu mẫu, chưa phải AI)");
+  if (API_KEY && !MODEL) console.log("CẢNH BÁO: chưa đặt AI_MODEL cho " + PROVIDER + ", cần điền tên model.");
   console.log(ACCESS_CODE ? "Đã bật mã truy cập cho chức năng tạo đề" : "Chưa đặt mã truy cập (ai biết địa chỉ web cũng tạo đề được)");
   console.log("Giới hạn: " + LIMIT_PER_HOUR + " lần/giờ/người, " + DAILY_LIMIT + " lần gọi AI/ngày cho cả web");
 });
