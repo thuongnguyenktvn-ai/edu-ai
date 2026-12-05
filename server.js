@@ -49,6 +49,13 @@ const MAX_QUESTIONS = 20;                 // tối đa số câu mỗi lần t�
 const LIMIT_PER_HOUR = Number(process.env.LIMIT_PER_HOUR) || 20; // số lần tạo đề / giờ / người
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT) || 200;       // tổng số lần gọi AI mỗi ngày (cả web), bảo vệ tiền API
 const TEACHER_CODE = process.env.TEACHER_CODE || "";               // mã dành cho giáo viên vào trang Kiểm duyệt
+// Tự đưa đề đã duyệt lên GitHub (khóa GitHub chỉ cần quyền ghi file trong đúng 1 kho)
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
+const GITHUB_REPO = process.env.GITHUB_REPO || "thuongnguyenktvn-ai/edu-ai";   // dạng chủ-sở-hữu/tên-kho
+const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
+const GITHUB_API = process.env.GITHUB_API_URL || "https://api.github.com";
+const VERIFIED_FILE = "verified-exams.json";
+const MAX_VERIFIED = 200;
 const ACCESS_CODE = process.env.ACCESS_CODE || "";                 // nếu đặt, người dùng phải nhập mã mới tạo đề được
 
 // ---------- Giới hạn số lần tạo đề (chống dùng quá tay khi đưa lên mạng) ----------
@@ -290,31 +297,74 @@ async function generate(subject, topic, counts) {
 
 
 // ---------- Kho đề đã kiểm duyệt (file verified-exams.json nằm cạnh server.js) ----------
-function loadVerified() {
-  let raw;
-  try { raw = JSON.parse(fs.readFileSync(path.join(__dirname, "verified-exams.json"), "utf8")); }
-  catch (e) { return []; }
-  const out = [];
-  for (const x of (raw && Array.isArray(raw.exams) ? raw.exams : [])) {
-    if (!x || typeof x.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(x.id)) continue;
-    if (typeof x.title !== "string" || !x.title.trim() || typeof x.subject !== "string" || !x.subject.trim()) continue;
-    const qs = [];
-    for (const q of (Array.isArray(x.questions) ? x.questions : [])) {
-      if (!q || typeof q.q !== "string" || !q.q.trim() || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
-      const opts = q.opts.map(o => String(o).trim());
-      const ans = Number(q.ans);
-      if (opts.some(o => !o) || new Set(opts).size !== 4 || !Number.isInteger(ans) || ans < 0 || ans > 3 || !LEVELS.includes(q.lv)) continue;
-      qs.push({ q: q.q.trim(), opts, ans, lv: q.lv, exp: String(q.exp || "").trim() });
-    }
-    if (!qs.length) continue;
-    out.push({
-      id: x.id, subject: x.subject.trim().slice(0, 40), type: String(x.type || "Đề đã kiểm duyệt").slice(0, 40),
-      title: x.title.trim().slice(0, 200), minutes: Math.min(300, Math.max(1, Math.floor(Number(x.minutes)) || 10)),
-      reviewer: String(x.reviewer || "").slice(0, 80), reviewedAt: String(x.reviewedAt || "").slice(0, 40),
-      questions: qs
-    });
+// Kiểm tra và làm sạch một đề; trả về null nếu đề không hợp lệ
+function cleanExam(x) {
+  if (!x || typeof x.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(x.id)) return null;
+  if (typeof x.title !== "string" || !x.title.trim() || typeof x.subject !== "string" || !x.subject.trim()) return null;
+  const qs = [];
+  for (const q of (Array.isArray(x.questions) ? x.questions.slice(0, 60) : [])) {
+    if (!q || typeof q.q !== "string" || !q.q.trim() || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+    const opts = q.opts.map(o => String(o).trim());
+    const ans = Number(q.ans);
+    if (opts.some(o => !o) || new Set(opts).size !== 4 || !Number.isInteger(ans) || ans < 0 || ans > 3 || !LEVELS.includes(q.lv)) continue;
+    qs.push({ q: q.q.trim().slice(0, 2000), opts: opts.map(o => o.slice(0, 500)), ans, lv: q.lv, exp: String(q.exp || "").trim().slice(0, 2000) });
   }
-  return out;
+  if (!qs.length) return null;
+  return {
+    id: x.id, subject: x.subject.trim().slice(0, 40), type: String(x.type || "Đề đã kiểm duyệt").slice(0, 40),
+    title: x.title.trim().slice(0, 200), minutes: Math.min(300, Math.max(1, Math.floor(Number(x.minutes)) || 10)),
+    reviewer: String(x.reviewer || "").slice(0, 80), reviewedAt: String(x.reviewedAt || "").slice(0, 40),
+    questions: qs
+  };
+}
+function cleanExamList(raw) {
+  return (raw && Array.isArray(raw.exams) ? raw.exams : []).map(cleanExam).filter(Boolean);
+}
+function loadVerified() {
+  try { return cleanExamList(JSON.parse(fs.readFileSync(path.join(__dirname, VERIFIED_FILE), "utf8"))); }
+  catch (e) { return []; }
+}
+
+// ---------- Ghi file verified-exams.json lên GitHub ----------
+function ghHeaders() {
+  return { "Authorization": "Bearer " + GITHUB_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "edu-ai-server", "Content-Type": "application/json" };
+}
+const ghUrl = () => GITHUB_API + "/repos/" + GITHUB_REPO + "/contents/" + VERIFIED_FILE;
+async function ghRequest(method, url, body) {
+  try {
+    return await fetch(url, { method, headers: ghHeaders(), body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000) });
+  } catch (e) { throw fatal("Không kết nối được tới GitHub"); }
+}
+// change(list) trả về danh sách mới; có thử lại 1 lần nếu file vừa bị ai đó sửa
+let publishChain = Promise.resolve();
+function updateVerified(change, message) {
+  const run = publishChain.then(() => doUpdate(change, message));
+  publishChain = run.catch(() => {});
+  return run;
+}
+async function doUpdate(change, message) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const g = await ghRequest("GET", ghUrl() + "?ref=" + encodeURIComponent(GITHUB_BRANCH));
+    let sha, list = [];
+    if (g.status === 200) {
+      const j = await g.json();
+      sha = j.sha;
+      try { list = cleanExamList(JSON.parse(Buffer.from(j.content || "", "base64").toString("utf8"))); } catch (e) { list = []; }
+    } else if (g.status !== 404) {
+      if (g.status === 401 || g.status === 403) throw fatal("Khóa GitHub không đúng hoặc không đủ quyền");
+      throw fatal("GitHub báo lỗi khi đọc file (" + g.status + ")");
+    }
+    const next = change(list);
+    const put = await ghRequest("PUT", ghUrl(), {
+      message, branch: GITHUB_BRANCH, sha,
+      content: Buffer.from(JSON.stringify({ exams: next }, null, 2), "utf8").toString("base64")
+    });
+    if (put.ok) return next;
+    if ((put.status === 409 || put.status === 422) && attempt === 0) continue;
+    if (put.status === 401 || put.status === 403 || put.status === 404) throw fatal("Khóa GitHub chưa có quyền ghi vào kho (cần quyền Contents: Read and write cho đúng kho " + GITHUB_REPO + ")");
+    throw fatal("GitHub báo lỗi khi ghi file (" + put.status + ")");
+  }
+  throw fatal("Không ghi được file lên GitHub, hãy thử lại");
 }
 
 // ---------- Máy chủ ----------
@@ -338,6 +388,36 @@ const server = http.createServer(async (req, res) => {
       if (!TEACHER_CODE) return sendJson(res, 503, { error: "Máy chủ chưa đặt mã giáo viên (biến TEACHER_CODE)" });
       if (!sameCode(req.headers["x-teacher-code"], TEACHER_CODE)) return sendJson(res, 401, { error: "Mã giáo viên chưa đúng" });
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === "POST" && (url === "/api/publish" || url === "/api/unpublish")) {
+      const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim();
+      if (tooMany(ip + ":teacher")) return sendJson(res, 429, { error: "Thử quá nhiều lần, hãy đợi một lúc rồi thử lại" });
+      if (!TEACHER_CODE) return sendJson(res, 503, { error: "Máy chủ chưa đặt mã giáo viên (biến TEACHER_CODE)" });
+      if (!sameCode(req.headers["x-teacher-code"], TEACHER_CODE)) return sendJson(res, 401, { error: "Mã giáo viên chưa đúng" });
+      if (!GITHUB_TOKEN) return sendJson(res, 503, { error: "Máy chủ chưa nối với GitHub (thiếu biến GITHUB_TOKEN)", noGithub: true });
+      let body;
+      try { body = JSON.parse(await readBody(req, 300000)); }
+      catch (e) { return sendJson(res, 400, { error: "Yêu cầu không hợp lệ" }); }
+      try {
+        if (url === "/api/publish") {
+          const exam = cleanExam(body && body.exam);
+          if (!exam) return sendJson(res, 400, { error: "Đề không hợp lệ (cần có tiêu đề, môn và ít nhất 1 câu đúng định dạng)" });
+          const next = await updateVerified(list => {
+            const i = list.findIndex(x => x.id === exam.id);
+            if (i >= 0) list[i] = exam; else list.push(exam);
+            if (list.length > MAX_VERIFIED) throw fatal("Kho chung đã đầy (" + MAX_VERIFIED + " đề)");
+            return list;
+          }, "Duyệt đề: " + exam.title.slice(0, 80));
+          return sendJson(res, 200, { ok: true, total: next.length });
+        }
+        const id = String((body && body.id) || "");
+        const next = await updateVerified(list => list.filter(x => x.id !== id), "Gỡ đề khỏi kho chung: " + id.slice(0, 40));
+        return sendJson(res, 200, { ok: true, total: next.length });
+      } catch (e) {
+        console.error("Lỗi ghi GitHub:", e.message);
+        return sendJson(res, 502, { error: e.message });
+      }
     }
 
     if (req.method === "POST" && url === "/api/generate") {
@@ -389,6 +469,7 @@ server.listen(PORT, () => {
     : "Chưa có khóa API → CHẾ ĐỘ THỬ (đề tạo ra chỉ là câu mẫu, chưa phải AI)");
   if (API_KEY && !MODEL) console.log("CẢNH BÁO: chưa đặt AI_MODEL cho " + PROVIDER + ", cần điền tên model.");
   console.log(TEACHER_CODE ? "Đã bật mã giáo viên cho trang Kiểm duyệt" : "Chưa đặt TEACHER_CODE → trang Kiểm duyệt chưa dùng được");
+  console.log(GITHUB_TOKEN ? "Đã nối GitHub (" + GITHUB_REPO + ", nhánh " + GITHUB_BRANCH + "): duyệt đề xong tự đưa lên kho chung" : "Chưa có GITHUB_TOKEN → duyệt đề xong phải tải file lên GitHub bằng tay");
   console.log(ACCESS_CODE ? "Đã bật mã truy cập cho chức năng tạo đề" : "Chưa đặt mã truy cập (ai biết địa chỉ web cũng tạo đề được)");
   console.log("Giới hạn: " + LIMIT_PER_HOUR + " lần/giờ/người, " + DAILY_LIMIT + " lần gọi AI/ngày cho cả web");
 });
