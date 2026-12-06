@@ -423,7 +423,14 @@ function showHome() {
 }
 
 // ====== TRỢ LÝ AI TẠO ĐỀ (học sinh và giáo viên đều dùng được) ======
-const AI_SUBJECTS = ["Toán", "Tiếng Anh"];
+const AI_SUBJECTS = ["Toán", "Vật lí", "Hóa học", "Sinh học", "Tiếng Anh"];
+const TOPIC_HINTS = {
+  "Toán": "Ví dụ: Đạo hàm, hoặc Xác suất có điều kiện",
+  "Vật lí": "Ví dụ: Dao động điều hòa, hoặc Điện xoay chiều",
+  "Hóa học": "Ví dụ: Este - lipit, hoặc Điện phân",
+  "Sinh học": "Ví dụ: Quy luật di truyền, hoặc Tiến hóa",
+  "Tiếng Anh": "Ví dụ: Thì hiện tại hoàn thành, hoặc Câu điều kiện"
+};
 const MAX_Q = 20;
 function mxCounts() {
   return [...document.querySelectorAll("[data-mx]")].map(i => Math.max(0, Math.min(10, parseInt(i.value, 10) || 0)));
@@ -443,7 +450,7 @@ function showAI() {
     '<p class="sub">Dành cho cả học sinh và giáo viên. Chọn môn, nhập ma trận, AI sẽ tạo đề kèm đáp án và lời giải.</p>' +
     '<div class="panel">' +
       '<label class="fld">Môn<select id="ai-subj">' + AI_SUBJECTS.map(s => '<option>' + esc(s) + '</option>').join("") + '</select></label>' +
-      '<label class="fld">Nội dung muốn ôn (không bắt buộc)<input id="ai-topic" maxlength="100" placeholder="Ví dụ: Đạo hàm, hoặc Thì hiện tại hoàn thành"></label>' +
+      '<label class="fld">Nội dung muốn ôn (không bắt buộc)<input id="ai-topic" maxlength="100" placeholder="' + esc(TOPIC_HINTS[AI_SUBJECTS[0]]) + '"></label>' +
       '<div class="sect" style="margin-top:4px">Ma trận: số câu theo mức độ</div>' +
       '<div class="presets">' +
         '<button class="chip" data-preset="4,3,2,1">Mẫu 10 câu (4-3-2-1)</button>' +
@@ -765,7 +772,8 @@ document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.matches('input[type="radio"]') && /^q\d+$/.test(t.name)) {
     state.answers[+t.name.slice(1)] = +t.value; updateBar();
-  } else if (t.id === "wk-n") { updateWeakPlan(); }
+  } else if (t.id === "ai-subj") { const tp = document.getElementById("ai-topic"); if (tp) tp.placeholder = TOPIC_HINTS[t.value] || ""; }
+  else if (t.id === "wk-n") { updateWeakPlan(); }
   else if (t.id === "fs") { state.subject = t.value; drawCards(); }
   else if (t.id === "ft") { state.type = t.value; drawCards(); }
 });

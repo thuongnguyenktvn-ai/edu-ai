@@ -51,7 +51,7 @@ const BASE_URLS = {
   gemini: process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com",
   openai: process.env.OPENAI_BASE_URL || "https://api.openai.com"
 };
-const SUBJECTS = ["Toán", "Tiếng Anh"];
+const SUBJECTS = ["Toán", "Vật lí", "Hóa học", "Sinh học", "Tiếng Anh"];
 const LEVELS = ["Nhận biết", "Thông hiểu", "Vận dụng", "Vận dụng cao"];
 const MAX_QUESTIONS = 20;                 // tối đa số câu mỗi lần tạo
 const LIMIT_PER_HOUR = Number(process.env.LIMIT_PER_HOUR) || 20; // số lần tạo đề / giờ / người
@@ -148,12 +148,30 @@ function buildPrompt(subject, topic, counts, weak) {
   const matrix = LEVELS.map((l, i) => "- " + l + ": " + counts[i] + " câu").join("\n");
   const role = "Bạn là giáo viên " + subject + " THPT ở Việt Nam, đang soạn đề trắc nghiệm " +
     "cho học sinh lớp 12 ôn thi tốt nghiệp THPT theo chương trình GDPT 2018.";
-  const lang = subject === "Toán"
-    ? "Viết câu hỏi bằng tiếng Việt. Không dùng LaTeX; viết công thức bằng ký hiệu Unicode đơn giản " +
-      "(x², √x, π, ∫, ≤, ≥, ∞, log₂...), phân số viết dạng a/b."
-    : "Viết câu hỏi và các phương án bằng tiếng Anh (ngữ pháp, từ vựng, đồng nghĩa/trái nghĩa, giao tiếp, " +
+  const GUIDES = {
+    "Toán":
+      "Viết câu hỏi bằng tiếng Việt. Không dùng LaTeX; viết công thức bằng ký hiệu Unicode đơn giản " +
+      "(x², √x, π, ∫, ≤, ≥, ∞, log₂...), phân số viết dạng a/b.",
+    "Tiếng Anh":
+      "Viết câu hỏi và các phương án bằng tiếng Anh (ngữ pháp, từ vựng, đồng nghĩa/trái nghĩa, giao tiếp, " +
       "tìm lỗi sai...). Mỗi câu phải tự đứng độc lập, không cần đoạn văn đọc hiểu dài. " +
-      "Phần lời giải (exp) viết bằng tiếng Việt.";
+      "Phần lời giải (exp) viết bằng tiếng Việt.",
+    "Vật lí":
+      "Viết câu hỏi bằng tiếng Việt. Công thức viết bằng ký hiệu Unicode đơn giản (T = 2π√(m/k), v = λf, ω, Δ, φ, ε...), " +
+      "không dùng LaTeX. Dùng đơn vị SI rõ ràng (m/s², N, Hz, J, V, A, Ω...). " +
+      "Nếu cần hằng số thì ghi ngay trong câu (ví dụ \"lấy g = 10 m/s²\", \"π² = 10\"). " +
+      "Với câu tính toán, các phương án cùng đơn vị và là số hợp lý về mặt vật lí.",
+    "Hóa học":
+      "Viết câu hỏi bằng tiếng Việt. Công thức và phương trình viết bằng ký hiệu Unicode (H₂SO₄, Fe³⁺, CH₃COOH, →, ⇌, ↑, ↓), " +
+      "không dùng LaTeX. Với câu tính toán, ghi rõ nguyên tử khối cần dùng ngay trong câu (ví dụ \"Cho H = 1; C = 12; O = 16; Na = 23\") " +
+      "và điều kiện nếu cần (đktc, 25°C...). Các phương án cùng đơn vị (g, mol, lít, %). Phản ứng, số liệu và tên gọi phải đúng " +
+      "theo sách giáo khoa Việt Nam.",
+    "Sinh học":
+      "Viết câu hỏi bằng tiếng Việt, dùng thuật ngữ đúng sách giáo khoa Việt Nam. Kiểu gen viết đơn giản như Aa, AaBb, XAXa. " +
+      "Với bài tập di truyền, nêu đủ dữ kiện (trội hoàn toàn, các gen phân li độc lập hay liên kết, không đột biến...) " +
+      "để suy ra được đúng một đáp án."
+  };
+  const lang = GUIDES[subject] || GUIDES["Toán"];
   return [
     role,
     "",
@@ -176,6 +194,7 @@ function buildPrompt(subject, topic, counts, weak) {
     "",
     "Yêu cầu:",
     "- " + lang,
+    "- Mỗi câu phải tự đứng độc lập. KHÔNG tham chiếu hình vẽ, sơ đồ, đồ thị hay bảng số liệu mà câu hỏi không mô tả đầy đủ bằng lời.",
     "- Mỗi câu có đúng 4 phương án và đúng 1 đáp án đúng. Không dùng phương án kiểu \"cả A và B\" hay \"tất cả đều đúng\".",
     "- Tự kiểm tra lại phép tính và đáp án trước khi trả lời. Đáp án sai là lỗi nghiêm trọng.",
     "- exp là lời giải ngắn gọn 1-3 câu.",
