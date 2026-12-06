@@ -426,9 +426,17 @@ async function generate(retry) {
     fail("Cần chạy máy chủ: gõ  node server.js  rồi mở http://localhost:3000 (không mở trực tiếp file index.html).");
     return;
   }
-  btn.disabled = true; msg.style.color = ""; msg.textContent = "AI đang tạo đề, vui lòng đợi khoảng 10-40 giây...";
+  btn.disabled = true; msg.style.color = "";
+  const t0 = Date.now(); let tick = null;
+  const showWait = () => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    msg.textContent = "AI đang tạo đề, đã chờ " + s + " giây..." + (s >= 40 ? " AI đang bận hơn bình thường, hãy đợi thêm (hoặc thử lại với 5 câu cho nhanh)." : " Thường mất khoảng 10 đến 40 giây.");
+  };
+  showWait(); tick = setInterval(showWait, 1000);
+  const ctl = new AbortController(); const abortTimer = setTimeout(() => ctl.abort(), 130000);
   try {
     const res = await fetch("/api/generate", {
+      signal: ctl.signal,
       method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, getCode() ? { "x-access-code": getCode() } : {}),
       body: JSON.stringify({ subject: subject, topic: topic, counts: counts })
     });
@@ -437,7 +445,7 @@ async function generate(retry) {
     if (res.status === 401 && data.needCode) {
       setCode("");
       const entered = prompt(retry ? "Mã chưa đúng. Nhập lại mã truy cập:" : "Nhập mã truy cập để tạo đề bằng AI:");
-      if (entered && entered.trim()) { setCode(entered.trim()); return generate(true); }
+      if (entered && entered.trim()) { setCode(entered.trim()); clearInterval(tick); clearTimeout(abortTimer); return generate(true); }
       throw new Error("Cần mã truy cập để tạo đề bằng AI.");
     }
     if (!res.ok || !data.questions) throw new Error(data.error || "Máy chủ chưa phản hồi đúng (mã " + res.status + ")");
@@ -446,10 +454,12 @@ async function generate(retry) {
       title: data.title, minutes: Math.max(5, Math.round(total * 1.5)), questions: data.questions
     };
     EXAMS.push(exam); persistSaved();
+    clearInterval(tick); clearTimeout(abortTimer);
     if (document.body.contains(btn)) { startExam(exam.id); window.scrollTo(0, 0); }
   } catch (err) {
+    clearInterval(tick); clearTimeout(abortTimer);
     btn.disabled = false;
-    fail(err instanceof TypeError ? "Chưa kết nối được máy chủ. Hãy kiểm tra cửa sổ đang chạy  node server.js  còn mở không." : err.message);
+    fail(err && err.name === "AbortError" ? "AI trả lời quá lâu. Hãy thử lại sau ít phút hoặc tạo đề ít câu hơn (ví dụ 5 câu)." : err instanceof TypeError ? "Chưa kết nối được máy chủ. Hãy kiểm tra cửa sổ đang chạy  node server.js  còn mở không." : err.message);
   }
 }
 

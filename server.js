@@ -42,6 +42,10 @@ const MODEL = process.env.AI_MODEL || DEFAULT_MODELS[PROVIDER] || "";
 const FALLBACK_RAW = process.env.AI_FALLBACK_MODEL !== undefined ? process.env.AI_FALLBACK_MODEL : (PROVIDER === "gemini" ? "gemini-3.8-flash" : "");
 const FALLBACK_MODEL = (FALLBACK_RAW === "none" || FALLBACK_RAW === MODEL) ? "" : FALLBACK_RAW;
 const RETRY_WAIT_MS = Number(process.env.AI_RETRY_WAIT_MS) || 2500;   // chờ giữa các lần thử lại khi AI quá tải
+// Mức "suy nghĩ" của Gemini: minimal | low | medium | high. Thấp hơn thì trả lời nhanh hơn nhưng có thể kém chính xác hơn.
+const THINKING = ["minimal", "low", "medium", "high"].includes((process.env.AI_THINKING || "").toLowerCase()) ? process.env.AI_THINKING.toLowerCase() : "";
+let thinkingOff = false;                                                 // tự bật nếu model không hỗ trợ tham số này
+const TOTAL_BUDGET_MS = Number(process.env.AI_TOTAL_TIMEOUT_MS) || 100000; // tổng thời gian tối đa cho một lần tạo đề
 const BASE_URLS = {
   anthropic: process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com",
   gemini: process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com",
@@ -184,7 +188,8 @@ function buildRequest(prompt, model) {
       url: BASE_URLS.gemini + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
       headers: { "content-type": "application/json", "x-goog-api-key": API_KEY },
       body: { contents: [{ role: "user", parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16000 } }
+              generationConfig: Object.assign({ responseMimeType: "application/json", maxOutputTokens: 16000 },
+                THINKING && !thinkingOff ? { thinkingConfig: { thinkingLevel: THINKING } } : {}) }
     };
   }
   if (PROVIDER === "openai") {
@@ -220,13 +225,15 @@ function extractText(data) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Gọi AI một lần với một model cụ thể. Lỗi quá tải (503/529) được đánh dấu overloaded để thử lại.
-async function askOnce(prompt, model) {
+async function askOnce(prompt, model, deadline) {
+  const left = deadline - Date.now();
+  if (left < 5000) throw fatal("AI trả lời quá lâu, hãy thử lại với ít câu hơn");
   const req = buildRequest(prompt, model);
   let r;
   try {
     r = await fetch(req.url, {
       method: "POST", headers: req.headers, body: JSON.stringify(req.body),
-      signal: AbortSignal.timeout(90000)
+      signal: AbortSignal.timeout(Math.min(90000, left))
     });
   } catch (e) {
     throw fatal(e.name === "TimeoutError" ? "AI trả lời quá lâu, hãy thử lại với ít câu hơn" : "Không kết nối được tới máy chủ AI");
@@ -237,6 +244,10 @@ async function askOnce(prompt, model) {
       const j = await r.json();
       detail = (j.error && j.error.message) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.message) || "";
     } catch (e) {}
+    if (PROVIDER === "gemini" && THINKING && !thinkingOff && r.status === 400 && /thinking/i.test(detail)) {
+      thinkingOff = true; console.log("Model không nhận tham số thinkingLevel, đã tự bỏ qua. Hãy xóa biến AI_THINKING.");
+      return askOnce(prompt, model, deadline);
+    }
     // Gemini báo khóa sai bằng mã 400 kèm chữ "API key"
     const badKey = r.status === 401 || r.status === 403 || (r.status === 400 && /api key/i.test(detail));
     if (badKey) throw fatal("Khóa API không đúng, đã bị thu hồi hoặc chưa được cấp quyền");
@@ -249,22 +260,22 @@ async function askOnce(prompt, model) {
 }
 
 // Thử model chính tối đa 3 lần khi quá tải, rồi mới chuyển sang model dự phòng
-async function askAI(prompt) {
+async function askAI(prompt, deadline) {
   const models = [MODEL].concat(FALLBACK_MODEL ? [FALLBACK_MODEL] : []);
   let last;
   for (const model of models) {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       try {
-        const text = await askOnce(prompt, model);
+        const text = await askOnce(prompt, model, deadline);
         if (model !== MODEL) console.log("Model chính quá tải, đã dùng model dự phòng: " + model);
         return text;
       } catch (e) {
         last = e;
         if (!e.overloaded) throw e;
-        if (i < 2) await sleep(RETRY_WAIT_MS);
+        if (i < 1) await sleep(RETRY_WAIT_MS);
       }
     }
-    console.log("Model " + model + " quá tải sau 3 lần thử");
+    console.log("Model " + model + " quá tải sau 2 lần thử");
   }
   throw last;
 }
@@ -310,10 +321,11 @@ async function generate(subject, topic, counts) {
   const title = "Đề " + subject + " · " + (topic || "tổng hợp") + " · " + total + " câu";
   if (!API_KEY) return { mock: true, title: "[Chế độ thử] " + title, questions: mockQuestions(counts) };
   const prompt = buildPrompt(subject, topic, counts);
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   let lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const raw = parseJson(await askAI(prompt));
+      const raw = parseJson(await askAI(prompt, deadline));
       return { mock: false, title: title + " (AI)", questions: cleanQuestions(raw, counts) };
     } catch (e) {
       lastErr = e;
@@ -493,7 +505,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log("EDU AI đang chạy: http://localhost:" + PORT);
   console.log(API_KEY
-    ? "Đã có khóa API (nhà cung cấp: " + PROVIDER + ", model: " + MODEL + (FALLBACK_MODEL ? ", dự phòng: " + FALLBACK_MODEL : "") + ")"
+    ? "Đã có khóa API (nhà cung cấp: " + PROVIDER + ", model: " + MODEL + (FALLBACK_MODEL ? ", dự phòng: " + FALLBACK_MODEL : "") + (THINKING ? ", suy nghĩ: " + THINKING : "") + ")"
     : "Chưa có khóa API → CHẾ ĐỘ THỬ (đề tạo ra chỉ là câu mẫu, chưa phải AI)");
   if (API_KEY && !MODEL) console.log("CẢNH BÁO: chưa đặt AI_MODEL cho " + PROVIDER + ", cần điền tên model.");
   console.log(TEACHER_CODE ? "Đã bật mã giáo viên cho trang Kiểm duyệt" : "Chưa đặt TEACHER_CODE → trang Kiểm duyệt chưa dùng được");
