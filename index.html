@@ -310,6 +310,53 @@ function finish(auto) {
   stopTimer(); state.done = true; showResult();
 }
 
+// ====== ÔN PHẦN YẾU: gợi ý ma trận theo các mức độ làm sai ======
+// Trả về { counts:[4 số], wrong:[4 số], weakQs:[các câu sai] } cho đề e, bài làm A và tổng n câu
+function weakPlan(e, A, n) {
+  const wrong = LEVELS.map(() => 0), weakQs = [];
+  e.questions.forEach((q, i) => {
+    if (A[i] !== q.ans) { wrong[LEVELS.indexOf(q.lv)]++; weakQs.push(q); }
+  });
+  const sum = wrong.reduce((a, b) => a + b, 0);
+  let counts;
+  if (sum === 0) {
+    counts = n >= 10 ? [1, 2, 4, 3] : [0, 1, 2, 2];          // làm đúng hết: tăng độ khó
+  } else {
+    const raw = wrong.map(w => w / sum * n), fl = raw.map(Math.floor);
+    let left = n - fl.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => ({ i, f: r - Math.floor(r) })).sort((a, b) => b.f - a.f || wrong[b.i] - wrong[a.i]).forEach(x => { if (left > 0) { fl[x.i]++; left--; } });
+    counts = fl;
+  }
+  return { counts, wrong, weakQs };
+}
+function weakPanelHtml(e, A) {
+  if (!AI_SUBJECTS.includes(e.subject)) {
+    return '<div class="panel" style="margin-bottom:14px"><b>Ôn đúng phần còn yếu</b><div class="meta">Trợ lý AI hiện tạo được đề môn Toán và Tiếng Anh. Các môn khác sẽ bổ sung sau.</div></div>';
+  }
+  const p = weakPlan(e, A, 10);
+  const allRight = p.wrong.every(w => w === 0);
+  return '<div class="panel" style="margin-bottom:14px"><b>Ôn đúng phần còn yếu</b>' +
+    '<div class="meta" id="wk-sum" style="margin:6px 0">' + (allRight ? 'Bạn làm đúng hết! Hãy thử một đề khó hơn.' : 'Bạn sai hoặc bỏ trống: ' + LEVELS.map((l, i) => p.wrong[i] ? l + " " + p.wrong[i] + " câu" : "").filter(Boolean).join(", ") + '.') + '</div>' +
+    '<label class="fld" style="max-width:220px">Số câu của đề ôn<select id="wk-n"><option value="5">5 câu (nhanh)</option><option value="10" selected>10 câu</option></select></label>' +
+    '<div class="meta" id="wk-plan" style="margin-bottom:8px"></div>' +
+    '<div class="actions" style="margin-top:0"><button class="btn" id="wk-go" data-weakgo="1">' + (allRight ? 'Tạo đề nâng cao bằng AI' : 'Tạo đề ôn phần yếu bằng AI') + '</button></div>' +
+    '<div class="meta" id="wk-msg" role="status" style="margin-top:10px"></div></div>';
+}
+function updateWeakPlan() {
+  const el = document.getElementById("wk-plan"), sel = document.getElementById("wk-n");
+  if (!el || !sel || !state.exam) return;
+  const p = weakPlan(state.exam, state.answers, +sel.value);
+  el.textContent = "Đề ôn gợi ý: " + LEVELS.map((l, i) => l + " " + p.counts[i]).join(" · ") + ".";
+}
+function weakGenerate() {
+  const e = state.exam; if (!e) return;
+  const n = +document.getElementById("wk-n").value, p = weakPlan(e, state.answers, n);
+  generate(false, {
+    subject: e.subject, topic: "", counts: p.counts, msgId: "wk-msg", btnId: "wk-go",
+    weak: p.weakQs.slice(0, 4).map(q => q.q)
+  });
+}
+
 // ====== TRANG KẾT QUẢ ======
 function showResult() {
   const e = state.exam, A = state.answers;
@@ -330,6 +377,7 @@ function showResult() {
     '<div class="score"><div class="big">' + score + '</div><div class="meta">điểm (thang 10) · đúng ' + right + '/' + e.questions.length + ' câu</div>' +
     '<div style="margin-top:12px"><b>Kết quả theo mức độ</b>' + lvHtml + '</div>' +
     '<div class="meta" style="margin-top:8px">' + (weak.length ? 'Cần ôn thêm ở mức: ' + weak.join(", ") + '.' : 'Tuyệt vời, bạn làm đúng hết!') + '</div></div>' +
+    weakPanelHtml(e, A) +
     e.questions.map((q, i) => {
       const mine = A[i];
       return '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span> ' +
@@ -339,6 +387,7 @@ function showResult() {
         '<div class="exp"><b>Lời giải:</b> ' + esc(q.exp) + '</div></div>';
     }).join("") +
     '<div class="actions"><button class="btn" data-start="' + esc(e.id) + '">Làm lại</button><button class="btn ghost" data-home="1">Về ngân hàng đề</button></div>';
+  updateWeakPlan();
   window.scrollTo(0, 0);
 }
 
@@ -414,11 +463,12 @@ function showAI() {
 const CODE_KEY = "eduai_code";
 function getCode() { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } }
 function setCode(c) { try { localStorage.setItem(CODE_KEY, c); } catch (e) {} }
-async function generate(retry) {
-  const msg = document.getElementById("ai-msg"), btn = document.getElementById("ai-go");
-  const subject = document.getElementById("ai-subj").value;
-  const topic = document.getElementById("ai-topic").value.trim();
-  const counts = mxCounts();
+async function generate(retry, opts) {
+  const o = opts || {};
+  const msg = document.getElementById(o.msgId || "ai-msg"), btn = document.getElementById(o.btnId || "ai-go");
+  const subject = o.subject || document.getElementById("ai-subj").value;
+  const topic = o.topic !== undefined ? o.topic : document.getElementById("ai-topic").value.trim();
+  const counts = o.counts || mxCounts();
   const total = counts.reduce((a, b) => a + b, 0);
   const fail = t => { msg.style.color = "var(--bad)"; msg.textContent = t; };
   if (total < 1 || total > MAX_Q) { fail("Tổng số câu phải từ 1 đến " + MAX_Q + "."); return; }
@@ -438,14 +488,14 @@ async function generate(retry) {
     const res = await fetch("/api/generate", {
       signal: ctl.signal,
       method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, getCode() ? { "x-access-code": getCode() } : {}),
-      body: JSON.stringify({ subject: subject, topic: topic, counts: counts })
+      body: JSON.stringify({ subject: subject, topic: topic, counts: counts, weak: o.weak || [] })
     });
     let data = {};
     try { data = await res.json(); } catch (e) {}
     if (res.status === 401 && data.needCode) {
       setCode("");
       const entered = prompt(retry ? "Mã chưa đúng. Nhập lại mã truy cập:" : "Nhập mã truy cập để tạo đề bằng AI:");
-      if (entered && entered.trim()) { setCode(entered.trim()); clearInterval(tick); clearTimeout(abortTimer); return generate(true); }
+      if (entered && entered.trim()) { setCode(entered.trim()); clearInterval(tick); clearTimeout(abortTimer); return generate(true, opts); }
       throw new Error("Cần mã truy cập để tạo đề bằng AI.");
     }
     if (!res.ok || !data.questions) throw new Error(data.error || "Máy chủ chưa phản hồi đúng (mã " + res.status + ")");
@@ -693,6 +743,8 @@ document.addEventListener("click", ev => {
     state.q = ""; state.type = ""; state.subject = t.dataset.subj; showList();
   } else if (t.dataset.rv) {
     reviewAction(t);
+  } else if (t.dataset.weakgo) {
+    weakGenerate();
   } else if (t.dataset.aigo) {
     generate();
   } else if (t.dataset.preset) {
@@ -713,7 +765,8 @@ document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.matches('input[type="radio"]') && /^q\d+$/.test(t.name)) {
     state.answers[+t.name.slice(1)] = +t.value; updateBar();
-  } else if (t.id === "fs") { state.subject = t.value; drawCards(); }
+  } else if (t.id === "wk-n") { updateWeakPlan(); }
+  else if (t.id === "fs") { state.subject = t.value; drawCards(); }
   else if (t.id === "ft") { state.type = t.value; drawCards(); }
 });
 document.addEventListener("input", ev => {
