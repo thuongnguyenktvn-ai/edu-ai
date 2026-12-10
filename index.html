@@ -100,6 +100,25 @@ h1{font-size:22px;margin:0 0 4px}
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);margin:6px 0 10px;cursor:pointer}
 code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:13px}
 footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+#print-area{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#000;font-size:12pt;line-height:1.45}
+  header,main,footer{display:none!important}
+  #print-area{display:block}
+  #print-area h1{font-size:17pt;text-align:center;margin:0 0 4px}
+  .pr-meta{text-align:center;font-size:11pt;margin-bottom:8px}
+  .pr-info{display:flex;justify-content:space-between;gap:12px;margin:10px 0 14px;font-size:11pt}
+  .pr-note{border:1px solid #000;padding:6px 10px;font-size:10pt;margin-bottom:14px}
+  .pq{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
+  .pq .po{margin:3px 0 0 18px}
+  .pq .pe{margin:4px 0 0 18px;font-size:11pt;border-left:3px solid #999;padding-left:8px}
+  .pr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 16px;font-size:12pt}
+  .pr-key span{min-width:70px}
+  .pr-h{font-size:13pt;font-weight:700;margin:16px 0 8px;border-bottom:1px solid #000}
+  .pr-ft{margin-top:18px;font-size:9pt;color:#444;text-align:center}
+  .pagebrk{break-before:page;page-break-before:always}
+}
 </style>
 </head>
 <body>
@@ -115,6 +134,7 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
   </div>
 </header>
 <main id="app"></main>
+<div id="print-area" aria-hidden="true"></div>
 <footer>Phiên bản thử nghiệm. Các đề hiện có là đề mẫu để demo, cần giáo viên kiểm duyệt trước khi dùng thật.</footer>
 
 <script>
@@ -237,6 +257,39 @@ function fmt(sec) { const m = Math.floor(sec / 60), s = sec % 60; return String(
 function inProgress() { return state.exam && !state.done; }
 function leaveOk() { return !inProgress() || confirm("Bạn đang làm bài. Thoát sẽ mất bài làm hiện tại. Tiếp tục?"); }
 
+// ====== IN ĐỀ / LƯU PDF ======
+// mode: "de" = bản đề cho học sinh (không đáp án); "full" = đề, rồi sang trang mới là đáp án và lời giải
+function printExam(id, mode) {
+  const e = EXAMS.find(x => x.id === id); if (!e) return;
+  const status = e.verified ? "Đề đã được giáo viên kiểm duyệt" + (e.reviewer ? " (GV " + esc(e.reviewer) + ")" : "")
+    : e.ai ? "Đề do AI tạo, CHƯA kiểm duyệt: cần giáo viên kiểm tra đáp án trước khi dùng" : "Đề mẫu, chờ kiểm duyệt";
+  const paper =
+    '<h1>' + esc(e.title) + '</h1>' +
+    '<div class="pr-meta">' + esc(e.subject) + ' · ' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12</div>' +
+    '<div class="pr-info"><span>Họ và tên: ......................................</span><span>Lớp: ..........</span><span>Điểm: ..........</span></div>' +
+    '<div class="pr-note">Chọn một đáp án đúng cho mỗi câu. ' + status + '.</div>' +
+    e.questions.map((q, i) =>
+      '<div class="pq"><div><b>Câu ' + (i + 1) + '.</b> (' + esc(q.lv) + ') ' + esc(q.q) + '</div>' +
+      q.opts.map((o, j) => '<div class="po"><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</div>').join("") + '</div>').join("");
+  let keyPart = "";
+  if (mode === "full") {
+    keyPart =
+      '<div class="pagebrk"></div><h1>Đáp án và lời giải</h1>' +
+      '<div class="pr-meta">' + esc(e.title) + '</div>' +
+      '<div class="pr-h">Bảng đáp án</div>' +
+      '<div class="pr-key">' + e.questions.map((q, i) => '<span><b>' + (i + 1) + '.</b> ' + "ABCD"[q.ans] + '</span>').join("") + '</div>' +
+      '<div class="pr-h">Lời giải</div>' +
+      e.questions.map((q, i) =>
+        '<div class="pq"><b>Câu ' + (i + 1) + ':</b> đáp án ' + "ABCD"[q.ans] + '<div class="pe">' + esc(q.exp || "(chưa có lời giải)") + '</div></div>').join("");
+  }
+  document.getElementById("print-area").innerHTML = paper + keyPart + '<div class="pr-ft">EDU AI · Phiên bản thử nghiệm</div>';
+  const prevTitle = document.title;
+  document.title = e.title;                       // tên file PDF mặc định lấy theo tiêu đề
+  const restore = () => { document.title = prevTitle; window.removeEventListener("afterprint", restore); };
+  window.addEventListener("afterprint", restore);
+  setTimeout(() => { try { window.print(); } catch (err) { restore(); } }, 50);
+}
+
 // ====== TRANG DANH SÁCH ======
 function showList() {
   stopTimer(); state.exam = null; state.done = false; setNav("list");
@@ -268,6 +321,7 @@ function drawCards() {
       '<div class="meta">' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12</div>' +
       '<div>' + (e.verified ? '<span class="badge ok">✓ Đã kiểm duyệt</span>' : e.ai ? '<span class="badge draft">🤖 AI tạo · chưa kiểm duyệt</span>' : '<span class="badge draft">Đề mẫu · chờ kiểm duyệt</span>') + '</div>' +
       '<button class="btn" data-start="' + esc(e.id) + '">Làm bài</button>' +
+      '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề / Lưu PDF</button>' +
       (e.ai ? '<button class="btn ghost" data-del="' + esc(e.id) + '">Xóa đề</button>' : '') +
     '</div>').join("") : '<div class="empty" style="grid-column:1/-1">Không tìm thấy đề phù hợp. Thử đổi bộ lọc nhé.</div>';
 }
@@ -289,7 +343,9 @@ function startExam(id) {
       q.opts.map((o, j) =>
         '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</span></label>').join("") +
       '</div>').join("") +
-    '<div class="actions"><button class="btn" data-submit="1">Nộp bài</button><button class="btn ghost" data-home="1">Thoát</button></div>';
+    '<div class="actions"><button class="btn" data-submit="1">Nộp bài</button>' +
+    '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="de">In đề trắng (không đáp án)</button>' +
+    '<button class="btn ghost" data-home="1">Thoát</button></div>';
   updateBar();
   stopTimer();
   state.timer = setInterval(() => {
@@ -331,7 +387,7 @@ function weakPlan(e, A, n) {
 }
 function weakPanelHtml(e, A) {
   if (!AI_SUBJECTS.includes(e.subject)) {
-    return '<div class="panel" style="margin-bottom:14px"><b>Ôn đúng phần còn yếu</b><div class="meta">Trợ lý AI hiện tạo được đề môn Toán và Tiếng Anh. Các môn khác sẽ bổ sung sau.</div></div>';
+    return '<div class="panel" style="margin-bottom:14px"><b>Ôn đúng phần còn yếu</b><div class="meta">Trợ lý AI chưa hỗ trợ môn này.</div></div>';
   }
   const p = weakPlan(e, A, 10);
   const allRight = p.wrong.every(w => w === 0);
@@ -386,7 +442,9 @@ function showResult() {
         q.opts.map((o, j) => '<div class="opt' + (j === q.ans ? " right" : (j === mine ? " wrong" : "")) + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + (j === q.ans ? " ✓" : "") + '</span></div>').join("") +
         '<div class="exp"><b>Lời giải:</b> ' + esc(q.exp) + '</div></div>';
     }).join("") +
-    '<div class="actions"><button class="btn" data-start="' + esc(e.id) + '">Làm lại</button><button class="btn ghost" data-home="1">Về ngân hàng đề</button></div>';
+    '<div class="actions"><button class="btn" data-start="' + esc(e.id) + '">Làm lại</button>' +
+    '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề kèm đáp án / Lưu PDF</button>' +
+    '<button class="btn ghost" data-home="1">Về ngân hàng đề</button></div>';
   updateWeakPlan();
   window.scrollTo(0, 0);
 }
@@ -750,6 +808,8 @@ document.addEventListener("click", ev => {
     state.q = ""; state.type = ""; state.subject = t.dataset.subj; showList();
   } else if (t.dataset.rv) {
     reviewAction(t);
+  } else if (t.dataset.print) {
+    printExam(t.dataset.print, t.dataset.pmode || "full");
   } else if (t.dataset.weakgo) {
     weakGenerate();
   } else if (t.dataset.aigo) {
