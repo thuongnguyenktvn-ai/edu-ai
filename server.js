@@ -391,6 +391,56 @@ function loadVerified() {
   catch (e) { return []; }
 }
 
+// ---------- Kho đề chính thống (file official-exams.json + thư mục de-chinh-thuc-anh, do nhóm tự thêm) ----------
+// Khác với đề AI: đề chính thống chỉ được thêm bằng cách sửa file trên GitHub, web chỉ đọc và hiển thị.
+const OFFICIAL_FILE = "official-exams.json";
+const IMG_DIR = path.join(__dirname, "de-chinh-thuc-anh");
+const IMG_RE = /^[A-Za-z0-9_-]{1,80}\.(png|jpe?g|webp|gif)$/i;
+const IMG_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
+function cleanOfficialQ(q) {
+  if (!q || typeof q.q !== "string" || !q.q.trim() || !LEVELS.includes(q.lv)) return null;
+  const base = { q: q.q.trim().slice(0, 3000), lv: q.lv, exp: String(q.exp || "").trim().slice(0, 3000) };
+  if (typeof q.img === "string" && IMG_RE.test(q.img)) base.img = q.img;
+  const pts = Number(q.pts); if (pts > 0 && pts <= 10) base.pts = pts;
+  if (q.type === "tf") {
+    if (!Array.isArray(q.items) || q.items.length !== 4 || !Array.isArray(q.tfans) || q.tfans.length !== 4) return null;
+    const items = q.items.map(s => String(s).trim().slice(0, 1000));
+    if (items.some(s => !s) || q.tfans.some(v => typeof v !== "boolean")) return null;
+    return Object.assign(base, { type: "tf", items, tfans: q.tfans.slice() });
+  }
+  if (q.type === "short") {
+    const ans = String(q.ans == null ? "" : q.ans).trim().slice(0, 40);
+    if (!ans) return null;
+    const accept = (Array.isArray(q.accept) ? q.accept : []).slice(0, 5).map(s => String(s).trim().slice(0, 40)).filter(Boolean);
+    return Object.assign(base, { type: "short", ans, accept });
+  }
+  if (!Array.isArray(q.opts) || q.opts.length !== 4) return null;
+  const opts = q.opts.map(o => String(o).trim().slice(0, 600)), ans = Number(q.ans);
+  if (opts.some(o => !o) || new Set(opts).size !== 4 || !Number.isInteger(ans) || ans < 0 || ans > 3) return null;
+  return Object.assign(base, { type: "mcq", opts, ans });
+}
+function cleanOfficialExam(x) {
+  if (!x || typeof x.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(x.id)) return null;
+  if (typeof x.title !== "string" || !x.title.trim() || typeof x.subject !== "string" || !x.subject.trim()) return null;
+  const qs = (Array.isArray(x.questions) ? x.questions.slice(0, 80) : []).map(cleanOfficialQ).filter(Boolean);
+  if (!qs.length) return null;
+  const year = Math.floor(Number(x.year));
+  return {
+    id: x.id, official: true, subject: x.subject.trim().slice(0, 40), type: "Đề chính thống",
+    title: x.title.trim().slice(0, 200), minutes: Math.min(300, Math.max(1, Math.floor(Number(x.minutes)) || 50)),
+    source: String(x.source || "").trim().slice(0, 120), year: year >= 2000 && year <= 2100 ? year : 0,
+    sourceUrl: /^https:\/\//.test(String(x.sourceUrl || "")) ? String(x.sourceUrl).slice(0, 300) : "",
+    checkedBy: String(x.checkedBy || "").trim().slice(0, 80), checkedAt: String(x.checkedAt || "").slice(0, 40),
+    questions: qs
+  };
+}
+function loadOfficial() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, OFFICIAL_FILE), "utf8"));
+    return (raw && Array.isArray(raw.exams) ? raw.exams : []).map(cleanOfficialExam).filter(Boolean);
+  } catch (e) { return []; }
+}
+
 // ---------- Ghi file verified-exams.json lên GitHub ----------
 function ghHeaders() {
   return { "Authorization": "Bearer " + GITHUB_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "edu-ai-server", "Content-Type": "application/json" };
@@ -446,6 +496,21 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url === "/api/verified") {
       res.setHeader("Cache-Control", "no-store");
       return sendJson(res, 200, { exams: loadVerified() });
+    }
+
+    if (req.method === "GET" && url === "/api/official") {
+      res.setHeader("Cache-Control", "no-store");
+      return sendJson(res, 200, { exams: loadOfficial() });
+    }
+
+    if (req.method === "GET" && url.startsWith("/img/")) {
+      const name = decodeURIComponent(url.slice(5));
+      if (!IMG_RE.test(name)) { res.writeHead(404); return res.end(); }
+      try {
+        const buf = fs.readFileSync(path.join(IMG_DIR, name));
+        res.writeHead(200, { "Content-Type": IMG_TYPES[name.split(".").pop().toLowerCase()], "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" });
+        return res.end(buf);
+      } catch (e) { res.writeHead(404); return res.end(); }
     }
 
     if (req.method === "POST" && url === "/api/teacher-check") {

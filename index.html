@@ -78,6 +78,11 @@ h1{font-size:22px;margin:0 0 4px}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
 .opt:hover{background:var(--brand-l)}
 .opt input{margin-top:4px}
+.qimg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
+.tfrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.tfrow .tfc{display:flex;gap:12px;flex:none}
+.tfrow label{cursor:pointer;white-space:nowrap}
+.shortin{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;width:100%;max-width:260px}
 .opt.right{background:var(--okbg);border-color:var(--ok)}
 .opt.wrong{background:var(--badbg);border-color:var(--bad)}
 .score{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;text-align:center}
@@ -112,6 +117,7 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
   .pr-note{border:1px solid #000;padding:6px 10px;font-size:10pt;margin-bottom:14px}
   .pq{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
   .pq .po{margin:3px 0 0 18px}
+  .pq img{max-width:100%;max-height:70mm;margin:4px 0}
   .pq .pe{margin:4px 0 0 18px;font-size:11pt;border-left:3px solid #999;padding-left:8px}
   .pr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 16px;font-size:12pt}
   .pr-key span{min-width:70px}
@@ -248,6 +254,31 @@ const app = document.getElementById("app");
 const state = { q: "", subject: "", type: "", exam: null, answers: [], left: 0, timer: null, done: false };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEVELS = ["Nhận biết", "Thông hiểu", "Vận dụng", "Vận dụng cao"];
+// ---- Ba dạng câu: mcq (4 phương án), tf (4 ý đúng/sai), short (trả lời ngắn) ----
+const qType = q => (q.type === "tf" || q.type === "short") ? q.type : "mcq";
+const normShort = v => String(v == null ? "" : v).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".").replace(/^\+/, "");
+function shortRight(q, a) {
+  const x = normShort(a); if (!x) return false;
+  const nx = Number(x);
+  return [q.ans].concat(q.accept || []).map(normShort).some(y => y === x || (y !== "" && isFinite(nx) && isFinite(Number(y)) && Math.abs(Number(y) - nx) < 1e-9));
+}
+// Tỉ lệ điểm đạt được của một câu, từ 0 đến 1. Câu đúng/sai: đúng 1 ý = 0,1; 2 ý = 0,25; 3 ý = 0,5; 4 ý = 1 (theo quy chế thi THPT từ 2025)
+function credit(q, a) {
+  const t = qType(q);
+  if (t === "tf") { const n = q.tfans.reduce((c, v, j) => c + (Array.isArray(a) && a[j] === v ? 1 : 0), 0); return [0, 0.1, 0.25, 0.5, 1][n]; }
+  if (t === "short") return shortRight(q, a) ? 1 : 0;
+  return a === q.ans ? 1 : 0;
+}
+function answered(q, a) {
+  const t = qType(q);
+  if (t === "tf") return Array.isArray(a) && a.some(v => v === true || v === false);
+  if (t === "short") return String(a || "").trim() !== "";
+  return a >= 0;
+}
+const blankAns = q => { const t = qType(q); return t === "tf" ? [null, null, null, null] : t === "short" ? "" : -1; };
+const qPts = q => (q.pts > 0 ? q.pts : 1);
+const imgHtml = q => q.img ? '<img class="qimg" src="/img/' + encodeURIComponent(q.img) + '" alt="Hình minh họa câu hỏi">' : "";
+const yn = v => v === true ? "Đúng" : v === false ? "Sai" : "chưa chọn";
 
 function setNav(name) {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.nav === name));
@@ -261,26 +292,34 @@ function leaveOk() { return !inProgress() || confirm("Bạn đang làm bài. Tho
 // mode: "de" = bản đề cho học sinh (không đáp án); "full" = đề, rồi sang trang mới là đáp án và lời giải
 function printExam(id, mode) {
   const e = EXAMS.find(x => x.id === id); if (!e) return;
-  const status = e.verified ? "Đề đã được giáo viên kiểm duyệt" + (e.reviewer ? " (GV " + esc(e.reviewer) + ")" : "")
+  const status = e.official ? (e.checkedBy ? "Đề chính thống, đã được giáo viên đối chiếu với bản gốc (GV " + esc(e.checkedBy) + ")" : "Đề chính thống, đang chờ giáo viên đối chiếu với bản gốc") : e.verified ? "Đề đã được giáo viên kiểm duyệt" + (e.reviewer ? " (GV " + esc(e.reviewer) + ")" : "")
     : e.ai ? "Đề do AI tạo, CHƯA kiểm duyệt: cần giáo viên kiểm tra đáp án trước khi dùng" : "Đề mẫu, chờ kiểm duyệt";
+  const src = e.official ? " Nguồn: " + esc(e.source || "") + (e.year ? " " + e.year : "") + "." : "";
+  const paperQ = (q, i) => {
+    const t = qType(q);
+    let inner = '<div><b>Câu ' + (i + 1) + '.</b> (' + esc(q.lv) + ') ' + esc(q.q) + '</div>' + imgHtml(q);
+    if (t === "tf") inner += q.items.map((it, j) => '<div class="po"><b>' + "abcd"[j] + ')</b> ' + esc(it) + ' &nbsp;&nbsp; ☐ Đúng &nbsp; ☐ Sai</div>').join("");
+    else if (t === "short") inner += '<div class="po">Trả lời: ..............................</div>';
+    else inner += q.opts.map((o, j) => '<div class="po"><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</div>').join("");
+    return '<div class="pq">' + inner + '</div>';
+  };
+  const keyOf = q => qType(q) === "tf" ? q.tfans.map((v, j) => "abcd"[j] + "-" + (v ? "Đ" : "S")).join(" ") : qType(q) === "short" ? q.ans : "ABCD"[q.ans];
   const paper =
     '<h1>' + esc(e.title) + '</h1>' +
     '<div class="pr-meta">' + esc(e.subject) + ' · ' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12</div>' +
     '<div class="pr-info"><span>Họ và tên: ......................................</span><span>Lớp: ..........</span><span>Điểm: ..........</span></div>' +
-    '<div class="pr-note">Chọn một đáp án đúng cho mỗi câu. ' + status + '.</div>' +
-    e.questions.map((q, i) =>
-      '<div class="pq"><div><b>Câu ' + (i + 1) + '.</b> (' + esc(q.lv) + ') ' + esc(q.q) + '</div>' +
-      q.opts.map((o, j) => '<div class="po"><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</div>').join("") + '</div>').join("");
+    '<div class="pr-note">' + (e.questions.some(q => qType(q) !== "mcq") ? 'Làm theo yêu cầu từng câu (chọn đáp án, chọn đúng/sai từng ý hoặc ghi đáp án ngắn). ' : 'Chọn một đáp án đúng cho mỗi câu. ') + status + '.' + src + '</div>' +
+    e.questions.map(paperQ).join("");
   let keyPart = "";
   if (mode === "full") {
     keyPart =
       '<div class="pagebrk"></div><h1>Đáp án và lời giải</h1>' +
       '<div class="pr-meta">' + esc(e.title) + '</div>' +
       '<div class="pr-h">Bảng đáp án</div>' +
-      '<div class="pr-key">' + e.questions.map((q, i) => '<span><b>' + (i + 1) + '.</b> ' + "ABCD"[q.ans] + '</span>').join("") + '</div>' +
+      '<div class="pr-key">' + e.questions.map((q, i) => '<span><b>' + (i + 1) + '.</b> ' + esc(keyOf(q)) + '</span>').join("") + '</div>' +
       '<div class="pr-h">Lời giải</div>' +
       e.questions.map((q, i) =>
-        '<div class="pq"><b>Câu ' + (i + 1) + ':</b> đáp án ' + "ABCD"[q.ans] + '<div class="pe">' + esc(q.exp || "(chưa có lời giải)") + '</div></div>').join("");
+        '<div class="pq"><b>Câu ' + (i + 1) + ':</b> đáp án ' + esc(keyOf(q)) + '<div class="pe">' + esc(q.exp || "(chưa có lời giải)") + '</div></div>').join("");
   }
   document.getElementById("print-area").innerHTML = paper + keyPart + '<div class="pr-ft">EDU AI · Phiên bản thử nghiệm</div>';
   const prevTitle = document.title;
@@ -312,14 +351,14 @@ function drawCards() {
   const list = EXAMS.filter(e =>
     (!state.subject || e.subject === state.subject) &&
     (!state.type || e.type === state.type) &&
-    (!q || (e.title + " " + e.subject + " " + e.type).toLowerCase().includes(q)));
+    (!q || (e.title + " " + e.subject + " " + e.type + " " + (e.year || "") + " " + (e.source || "")).toLowerCase().includes(q)));
   document.getElementById("count").textContent = list.length + " đề";
   document.getElementById("cards").innerHTML = list.length ? list.map(e =>
     '<div class="card">' +
       '<div><span class="tag">' + esc(e.subject) + '</span> <span class="tag">' + esc(e.type) + '</span></div>' +
       '<h3>' + esc(e.title) + '</h3>' +
-      '<div class="meta">' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12</div>' +
-      '<div>' + (e.verified ? '<span class="badge ok">✓ Đã kiểm duyệt</span>' : e.ai ? '<span class="badge draft">🤖 AI tạo · chưa kiểm duyệt</span>' : '<span class="badge draft">Đề mẫu · chờ kiểm duyệt</span>') + '</div>' +
+      '<div class="meta">' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12' + (e.official && e.source ? ' · ' + esc(e.source) + (e.year ? ' ' + e.year : '') : '') + '</div>' +
+      '<div>' + (e.official ? (e.checkedBy ? '<span class="badge ok">★ Đề chính thống · đã đối chiếu</span>' : '<span class="badge draft">Đề chính thống · đang đối chiếu</span>') : e.verified ? '<span class="badge ok">✓ Đã kiểm duyệt</span>' : e.ai ? '<span class="badge draft">🤖 AI tạo · chưa kiểm duyệt</span>' : '<span class="badge draft">Đề mẫu · chờ kiểm duyệt</span>') + '</div>' +
       '<button class="btn" data-start="' + esc(e.id) + '">Làm bài</button>' +
       '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề / Lưu PDF</button>' +
       (e.ai ? '<button class="btn ghost" data-del="' + esc(e.id) + '">Xóa đề</button>' : '') +
@@ -327,10 +366,19 @@ function drawCards() {
 }
 
 // ====== TRANG LÀM BÀI ======
+function answerInputHtml(q, i) {
+  const t = qType(q);
+  if (t === "tf") return q.items.map((it, j) =>
+    '<div class="tfrow"><span><b>' + "abcd"[j] + ')</b> ' + esc(it) + '</span><span class="tfc">' +
+    '<label><input type="radio" name="q' + i + '_' + j + '" value="1"> Đúng</label><label><input type="radio" name="q' + i + '_' + j + '" value="0"> Sai</label></span></div>').join("");
+  if (t === "short") return '<input class="shortin" data-short="' + i + '" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="Nhập đáp án (số)">';
+  return q.opts.map((o, j) =>
+    '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</span></label>').join("");
+}
 function startExam(id) {
   const e = EXAMS.find(x => x.id === id); if (!e) return;
   state.exam = e; state.done = false;
-  state.answers = Array(e.questions.length).fill(-1);
+  state.answers = e.questions.map(blankAns);
   state.left = e.minutes * 60;
   setNav("list");
   app.innerHTML =
@@ -338,11 +386,8 @@ function startExam(id) {
     '<p class="sub">' + esc(e.subject) + ' · ' + e.questions.length + ' câu · ' + e.minutes + ' phút</p>' +
     '<div class="bar"><span id="prog"></span><span class="time" id="time"></span></div>' +
     e.questions.map((q, i) =>
-      '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span></div>' +
-      '<p>' + esc(q.q) + '</p>' +
-      q.opts.map((o, j) =>
-        '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</span></label>').join("") +
-      '</div>').join("") +
+      '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span>' + (qType(q) === "tf" ? '<span class="lv">Đúng/sai</span>' : qType(q) === "short" ? '<span class="lv">Trả lời ngắn</span>' : '') + '</div>' +
+      '<p>' + esc(q.q) + '</p>' + imgHtml(q) + answerInputHtml(q, i) + '</div>').join("") +
     '<div class="actions"><button class="btn" data-submit="1">Nộp bài</button>' +
     '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="de">In đề trắng (không đáp án)</button>' +
     '<button class="btn ghost" data-home="1">Thoát</button></div>';
@@ -354,14 +399,14 @@ function startExam(id) {
   }, 1000);
 }
 function updateBar() {
-  const done = state.answers.filter(a => a >= 0).length;
+  const done = state.exam.questions.filter((q, i) => answered(q, state.answers[i])).length;
   const p = document.getElementById("prog"), t = document.getElementById("time");
   if (p) p.textContent = "Đã làm " + done + "/" + state.answers.length;
   if (t) { t.textContent = "⏱ " + fmt(state.left); t.classList.toggle("low", state.left <= 60); }
 }
 function finish(auto) {
   if (!state.exam || state.done) return;
-  const left = state.answers.filter(a => a < 0).length;
+  const left = state.exam.questions.filter((q, i) => !answered(q, state.answers[i])).length;
   if (!auto && left > 0 && !confirm("Bạn còn " + left + " câu chưa làm. Vẫn nộp bài?")) return;
   stopTimer(); state.done = true; showResult();
 }
@@ -371,7 +416,7 @@ function finish(auto) {
 function weakPlan(e, A, n) {
   const wrong = LEVELS.map(() => 0), weakQs = [];
   e.questions.forEach((q, i) => {
-    if (A[i] !== q.ans) { wrong[LEVELS.indexOf(q.lv)]++; weakQs.push(q); }
+    if (credit(q, A[i]) < 1) { wrong[LEVELS.indexOf(q.lv)]++; weakQs.push(q); }
   });
   const sum = wrong.reduce((a, b) => a + b, 0);
   let counts;
@@ -414,15 +459,35 @@ function weakGenerate() {
 }
 
 // ====== TRANG KẾT QUẢ ======
+function resultQHtml(q, i, mine) {
+  const c = credit(q, mine), t = qType(q);
+  const badge = c === 1 ? '<span class="badge ok">Đúng</span>' : !answered(q, mine) ? '<span class="badge draft">Chưa làm</span>'
+    : c > 0 ? '<span class="badge draft">Đúng một phần (' + c + ' điểm của câu)</span>' : '<span class="badge" style="background:var(--badbg);color:var(--bad)">Sai</span>';
+  let body;
+  if (t === "tf") {
+    body = q.items.map((it, j) => {
+      const ok = Array.isArray(mine) && mine[j] === q.tfans[j];
+      return '<div class="opt ' + (ok ? "right" : "wrong") + '"><span><b>' + "abcd"[j] + ')</b> ' + esc(it) + '<br><span class="meta">Đáp án: <b>' + yn(q.tfans[j]) + '</b> · Bạn chọn: ' + yn(Array.isArray(mine) ? mine[j] : null) + '</span></span></div>';
+    }).join("");
+  } else if (t === "short") {
+    body = '<div class="opt ' + (c === 1 ? "right" : "wrong") + '"><span>Đáp án đúng: <b>' + esc(q.ans) + '</b> · Bạn trả lời: ' + (answered(q, mine) ? esc(mine) : "(bỏ trống)") + '</span></div>';
+  } else {
+    body = q.opts.map((o, j) => '<div class="opt' + (j === q.ans ? " right" : (j === mine ? " wrong" : "")) + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + (j === q.ans ? " ✓" : "") + '</span></div>').join("");
+  }
+  return '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span> ' + badge + '</div>' +
+    '<p>' + esc(q.q) + '</p>' + imgHtml(q) + body + '<div class="exp"><b>Lời giải:</b> ' + esc(q.exp || "(chưa có lời giải)") + '</div></div>';
+}
 function showResult() {
   const e = state.exam, A = state.answers;
-  let right = 0; const byLv = {};
+  let right = 0, earned = 0, total = 0; const byLv = {};
   e.questions.forEach((q, i) => {
     byLv[q.lv] = byLv[q.lv] || { r: 0, t: 0 };
     byLv[q.lv].t++;
-    if (A[i] === q.ans) { right++; byLv[q.lv].r++; }
+    const c = credit(q, A[i]);
+    earned += c * qPts(q); total += qPts(q);
+    if (c === 1) { right++; byLv[q.lv].r++; }
   });
-  const score = Math.round(right / e.questions.length * 100) / 10;
+  const score = Number((earned / total * 10).toFixed(2));
   const lvHtml = LEVELS.filter(l => byLv[l]).map(l => {
     const v = byLv[l], pct = Math.round(v.r / v.t * 100);
     return '<div class="lvrow"><span class="name">' + l + '</span><span class="track"><span class="fill" style="display:block;width:' + pct + '%"></span></span><span>' + v.r + '/' + v.t + '</span></div>';
@@ -430,18 +495,12 @@ function showResult() {
   const weak = LEVELS.filter(l => byLv[l] && byLv[l].r < byLv[l].t);
   app.innerHTML =
     '<h1>Kết quả: ' + esc(e.title) + '</h1>' +
-    '<div class="score"><div class="big">' + score + '</div><div class="meta">điểm (thang 10) · đúng ' + right + '/' + e.questions.length + ' câu</div>' +
+    '<div class="score"><div class="big">' + score + '</div><div class="meta">điểm (thang 10) · đúng hoàn toàn ' + right + '/' + e.questions.length + ' câu</div>' +
     '<div style="margin-top:12px"><b>Kết quả theo mức độ</b>' + lvHtml + '</div>' +
-    '<div class="meta" style="margin-top:8px">' + (weak.length ? 'Cần ôn thêm ở mức: ' + weak.join(", ") + '.' : 'Tuyệt vời, bạn làm đúng hết!') + '</div></div>' +
+    '<div class="meta" style="margin-top:8px">' + (weak.length ? 'Cần ôn thêm ở mức: ' + weak.join(", ") + '.' : 'Tuyệt vời, bạn làm đúng hết!') + '</div>' +
+    (e.official ? '<div class="meta" style="margin-top:8px">Điểm tính theo cách chấm của đề thi chính thức; điểm thật của kỳ thi phụ thuộc thang điểm do Bộ quy định.</div>' : '') + '</div>' +
     weakPanelHtml(e, A) +
-    e.questions.map((q, i) => {
-      const mine = A[i];
-      return '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span> ' +
-        (mine === q.ans ? '<span class="badge ok">Đúng</span>' : mine < 0 ? '<span class="badge draft">Chưa làm</span>' : '<span class="badge" style="background:var(--badbg);color:var(--bad)">Sai</span>') + '</div>' +
-        '<p>' + esc(q.q) + '</p>' +
-        q.opts.map((o, j) => '<div class="opt' + (j === q.ans ? " right" : (j === mine ? " wrong" : "")) + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + (j === q.ans ? " ✓" : "") + '</span></div>').join("") +
-        '<div class="exp"><b>Lời giải:</b> ' + esc(q.exp) + '</div></div>';
-    }).join("") +
+    e.questions.map((q, i) => resultQHtml(q, i, A[i])).join("") +
     '<div class="actions"><button class="btn" data-start="' + esc(e.id) + '">Làm lại</button>' +
     '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề kèm đáp án / Lưu PDF</button>' +
     '<button class="btn ghost" data-home="1">Về ngân hàng đề</button></div>';
@@ -782,16 +841,18 @@ async function reviewAction(t) {
 // ====== KHO ĐỀ CHUNG (đề đã kiểm duyệt do máy chủ cung cấp) ======
 async function loadShared() {
   if (location.protocol === "file:") return;
-  try {
-    const r = await fetch("/api/verified"); if (!r.ok) return;
-    const d = await r.json(); let added = false;
-    (d.exams || []).forEach(x => {
-      if (!EXAMS.some(e => e.id === x.id)) { EXAMS.push(Object.assign({}, x, { verified: true, shared: true, ai: false })); added = true; }
-    });
-    if (!added) return;
-    if (document.getElementById("cards")) showList();
-    else if (document.querySelector(".hero")) showHome();
-  } catch (err) {}
+  let added = false;
+  const get = async url => { try { const r = await fetch(url); return r.ok ? ((await r.json()).exams || []) : []; } catch (err) { return []; } };
+  const [ver, off] = await Promise.all([get("/api/verified"), get("/api/official")]);
+  ver.forEach(x => {
+    if (!EXAMS.some(e => e.id === x.id)) { EXAMS.push(Object.assign({}, x, { verified: true, shared: true, ai: false })); added = true; }
+  });
+  off.forEach(x => {
+    if (!EXAMS.some(e => e.id === x.id)) { EXAMS.push(Object.assign({}, x, { verified: false, shared: false, ai: false, official: true })); added = true; }
+  });
+  if (!added) return;
+  if (document.getElementById("cards")) showList();
+  else if (document.querySelector(".hero")) showHome();
 }
 
 // ====== SỰ KIỆN ======
@@ -830,7 +891,10 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("change", ev => {
   const t = ev.target;
-  if (t.matches('input[type="radio"]') && /^q\d+$/.test(t.name)) {
+  const tfm = t.matches('input[type="radio"]') && /^q(\d+)_(\d)$/.exec(t.name);
+  if (tfm && state.exam) {
+    state.answers[+tfm[1]][+tfm[2]] = t.value === "1"; updateBar();
+  } else if (t.matches('input[type="radio"]') && /^q\d+$/.test(t.name)) {
     state.answers[+t.name.slice(1)] = +t.value; updateBar();
   } else if (t.id === "ai-subj") { const tp = document.getElementById("ai-topic"); if (tp) tp.placeholder = TOPIC_HINTS[t.value] || ""; }
   else if (t.id === "wk-n") { updateWeakPlan(); }
@@ -840,6 +904,7 @@ document.addEventListener("change", ev => {
 document.addEventListener("input", ev => {
   if (ev.target.id === "fq") { state.q = ev.target.value; drawCards(); }
   else if (ev.target.dataset.mx !== undefined) updateTotal();
+  else if (ev.target.dataset.short !== undefined && state.exam && !state.done) { state.answers[+ev.target.dataset.short] = ev.target.value; updateBar(); }
 });
 
 showHome();
