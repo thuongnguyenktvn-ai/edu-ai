@@ -507,7 +507,10 @@ const server = http.createServer(async (req, res) => {
       const name = decodeURIComponent(url.slice(5));
       if (!IMG_RE.test(name)) { res.writeHead(404); return res.end(); }
       try {
-        const buf = fs.readFileSync(path.join(IMG_DIR, name));
+        // Nếu tên file trên GitHub bị máy thêm " (1)" khi tải về thì vẫn tìm được
+        const dot = name.lastIndexOf("."), alt = name.slice(0, dot) + " (1)" + name.slice(dot);
+        const file = fs.existsSync(path.join(IMG_DIR, name)) ? name : alt;
+        const buf = fs.readFileSync(path.join(IMG_DIR, file));
         res.writeHead(200, { "Content-Type": IMG_TYPES[name.split(".").pop().toLowerCase()], "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" });
         return res.end(buf);
       } catch (e) { res.writeHead(404); return res.end(); }
