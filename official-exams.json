@@ -614,6 +614,398 @@
      "exp": "Hạt cườm là phần của khối tròn xoay có y ≥ 0,1. Giao điểm của elip với y = 0,1 có hoành độ ±x₀ với x₀ = 1,5·√(1 − 0,01) ≈ 1,4925. Thể tích V = π∫ từ −x₀ đến x₀ của (y² − 0,1²)dx = π∫(0,99 − x²/2,25)dx = π[0,99·2x₀ − 2x₀³/(3·2,25)] ≈ 6,19 cm³."
     }
    ]
+  },
+  {
+   "id": "ly-2026-ma-0247",
+   "subject": "Vật lí",
+   "title": "Đề thi chính thức tốt nghiệp THPT 2026 – Vật lí – Mã đề 0247",
+   "minutes": 50,
+   "source": "Bộ GD&ĐT (đề thi chính thức, bản scan do người dùng cung cấp)",
+   "year": 2026,
+   "sourceUrl": "",
+   "checkedBy": "",
+   "checkedAt": "",
+   "questions": [
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Các phân tử khí lí tưởng gây ra áp suất lên thành bình chứa là do chúng",
+     "opts": [
+      "va chạm với nhau.",
+      "đẩy nhau khi chuyển động lại gần nhau.",
+      "hút nhau khi chuyển động lại gần nhau.",
+      "va chạm vào thành bình."
+     ],
+     "ans": 3,
+     "exp": "Áp suất chất khí do các phân tử khí liên tục va chạm vào thành bình gây ra."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Hai hạt nhân X và Y có năng lượng liên kết bằng nhau. Nếu số nucleon của hạt nhân X nhỏ hơn số nucleon của hạt nhân Y thì",
+     "opts": [
+      "độ hụt khối của hạt nhân Y lớn hơn độ hụt khối của hạt nhân X.",
+      "hạt nhân Y bền vững hơn hạt nhân X.",
+      "độ hụt khối của hạt nhân X lớn hơn độ hụt khối của hạt nhân Y.",
+      "hạt nhân X bền vững hơn hạt nhân Y."
+     ],
+     "ans": 3,
+     "exp": "Năng lượng liên kết bằng nhau nên độ hụt khối bằng nhau (W = Δm·c²). Năng lượng liên kết riêng là W/A, hạt nhân X có A nhỏ hơn nên năng lượng liên kết riêng lớn hơn, do đó X bền vững hơn Y."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Quá trình chuyển thể từ thể rắn sang thể lỏng được gọi là",
+     "opts": [
+      "sự nóng chảy.",
+      "sự sôi.",
+      "sự đông đặc.",
+      "sự hóa hơi."
+     ],
+     "ans": 0,
+     "exp": "Chuyển từ rắn sang lỏng gọi là sự nóng chảy."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Theo định luật Lenz, dòng điện cảm ứng sinh ra trong một mạch điện kín có chiều sao cho từ trường mà nó sinh ra có tác dụng",
+     "opts": [
+      "làm giảm từ thông qua mạch.",
+      "làm từ thông qua mạch bằng không.",
+      "làm tăng từ thông qua mạch.",
+      "chống lại sự biến thiên của từ thông qua mạch."
+     ],
+     "ans": 3,
+     "exp": "Định luật Lenz: dòng điện cảm ứng có chiều sao cho từ trường nó sinh ra chống lại sự biến thiên của từ thông ban đầu qua mạch."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Với một khối khí lí tưởng xác định, định luật Charles mô tả mối liên hệ giữa",
+     "opts": [
+      "áp suất và nhiệt độ tuyệt đối của khối khí khi thể tích không đổi.",
+      "thể tích và khối lượng của khối khí khi nhiệt độ tuyệt đối không đổi.",
+      "áp suất và thể tích của khối khí khi nhiệt độ tuyệt đối không đổi.",
+      "thể tích và nhiệt độ tuyệt đối của khối khí khi áp suất không đổi."
+     ],
+     "ans": 3,
+     "exp": "Định luật Charles: khi áp suất không đổi thì thể tích tỉ lệ thuận với nhiệt độ tuyệt đối (V/T = hằng số)."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Một khối khí lí tưởng xác định biến đổi theo quá trình thể tích không đổi từ trạng thái X sang trạng thái Y, phát biểu nào sau đây là đúng?",
+     "opts": [
+      "Mật độ phân tử của khối khí tăng lên.",
+      "Nhiệt độ của khối khí không đổi.",
+      "Công mà khối khí sinh ra bằng không.",
+      "Khoảng cách trung bình giữa các phân tử tăng lên."
+     ],
+     "ans": 2,
+     "exp": "Thể tích không đổi nên khối khí không sinh công (A = p·ΔV = 0). Mật độ phân tử và khoảng cách trung bình giữa các phân tử không đổi."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Nén một khối khí lí tưởng trong xilanh kín. Nội năng của khối khí",
+     "opts": [
+      "giảm do khối khí nhận công.",
+      "tăng, nếu xilanh cách nhiệt.",
+      "không đổi, nếu xilanh cách nhiệt.",
+      "tăng do khối khí nhận công."
+     ],
+     "ans": 1,
+     "exp": "ΔU = A + Q. Nếu xilanh cách nhiệt thì Q = 0 và khối khí nhận công (A > 0) nên ΔU > 0, nội năng tăng. Nếu xilanh không cách nhiệt, khối khí có thể tỏa nhiệt nên nội năng không nhất thiết tăng, do đó phương án D chưa đúng trong mọi trường hợp."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Trong chẩn đoán bệnh, khi đưa một đồng vị phóng xạ vào cơ thể người bệnh, để đảm bảo an toàn, người ta dùng đồng vị có",
+     "opts": [
+      "khả năng phát ra tia alpha mạnh để dễ dàng xuyên qua cơ thể đến máy thu.",
+      "chu kì bán rã ngắn để giảm thời gian tồn tại của chất phóng xạ trong cơ thể.",
+      "năng lượng liên kết riêng nhỏ để dễ dàng phân rã trong mạch máu.",
+      "chu kì bán rã dài để kéo dài thời gian tác dụng của chất phóng xạ trong cơ thể."
+     ],
+     "ans": 1,
+     "exp": "Dùng đồng vị có chu kì bán rã ngắn để chất phóng xạ nhanh chóng phân rã hết, giảm thời gian tồn tại và tác hại trong cơ thể. Tia alpha xuyên yếu và gây hại nên không dùng."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Khi đặt vật 1 tiếp xúc nhiệt với vật 2 và có sự truyền nhiệt từ vật 1 sang vật 2, phát biểu nào sau đây là đúng?",
+     "opts": [
+      "Vật 2 chứa rất ít nhiệt lượng.",
+      "Vật 1 chứa nhiều nhiệt lượng hơn vật 2.",
+      "Vật 1 và vật 2 đều không chứa nhiệt lượng.",
+      "Vật 1 chứa rất nhiều nhiệt lượng."
+     ],
+     "ans": 2,
+     "exp": "Nhiệt lượng là phần năng lượng được truyền đi trong quá trình truyền nhiệt, không phải là năng lượng mà vật \"chứa\". Vật chỉ có nội năng, nên cả hai vật đều không chứa nhiệt lượng."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Khi nói về dòng điện xoay chiều, phát biểu nào sau đây là đúng?",
+     "opts": [
+      "Cường độ dòng điện biến thiên theo thời gian theo định luật dạng sin (hoặc cosin).",
+      "Giá trị hiệu dụng của điện áp bằng một nửa giá trị cực đại.",
+      "Giá trị hiệu dụng của dòng điện bằng một nửa giá trị cực đại.",
+      "Công suất toả nhiệt ở điện trở R tỉ lệ thuận với cường độ hiệu dụng của dòng điện qua điện trở."
+     ],
+     "ans": 0,
+     "exp": "Dòng điện xoay chiều có cường độ biến thiên điều hòa theo dạng sin hoặc cosin. Giá trị hiệu dụng bằng giá trị cực đại chia √2 (không phải một nửa), và công suất P = I²R tỉ lệ với bình phương cường độ hiệu dụng."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Một nguồn phóng xạ dùng trong y tế được bảo quản trong bình chì. Khi cần sử dụng, người ta mở cửa bình cho tia phóng xạ phát ra ngoài để chiếu xạ. Thời gian mỗi lần chiếu xạ được coi là bằng thời gian mỗi lần mở cửa bình. Tổng thời gian mà nguồn phóng xạ này còn có thể phát tia phóng xạ đủ để sử dụng",
+     "opts": [
+      "chỉ phụ thuộc vào độ mạnh hay yếu của chùm tia phóng xạ trong mỗi lần chiếu.",
+      "không phụ thuộc vào số lần mở cửa bình cũng như độ mạnh hay yếu của chùm tia phóng xạ trong mỗi lần chiếu.",
+      "phụ thuộc vào số lần mở cửa bình cũng như độ mạnh hay yếu của chùm tia phóng xạ trong mỗi lần chiếu.",
+      "chỉ phụ thuộc vào số lần mở cửa bình."
+     ],
+     "ans": 1,
+     "exp": "Sự phóng xạ là quá trình tự phát, không phụ thuộc vào tác động bên ngoài. Nguồn phóng xạ giảm dần theo thời gian (quy luật chu kì bán rã) dù cửa bình mở hay đóng, nên tổng thời gian còn dùng được không phụ thuộc vào số lần mở cửa hay độ mạnh của chùm tia mỗi lần chiếu."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Một khối chất lỏng có đặc điểm nào sau đây?",
+     "opts": [
+      "Không có thể tích và hình dạng xác định.",
+      "Có hình dạng xác định nhưng không có thể tích xác định.",
+      "Có thể tích xác định nhưng không có hình dạng xác định.",
+      "Có thể tích và hình dạng xác định."
+     ],
+     "ans": 2,
+     "exp": "Chất lỏng có thể tích xác định nhưng không có hình dạng riêng, mà có hình dạng của phần bình chứa nó."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Trong một từ trường đều, một proton chuyển động tròn đều chỉ do tác dụng của lực từ. Phát biểu nào sau đây là đúng?",
+     "opts": [
+      "Động năng của hạt tăng.",
+      "Gia tốc của hạt không đổi.",
+      "Vận tốc của hạt không đổi.",
+      "Lực từ không sinh công."
+     ],
+     "ans": 3,
+     "exp": "Lực từ luôn vuông góc với vận tốc nên không sinh công, động năng không đổi. Hạt chuyển động tròn đều nên vận tốc và gia tốc (hướng tâm) đổi hướng liên tục, tức là các vectơ này thay đổi."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Nếu một proton đứng yên, nó sẽ",
+     "opts": [
+      "tạo ra từ trường giống như một nam châm nhỏ.",
+      "không tạo ra từ trường.",
+      "tạo ra từ trường khi nó nằm gần một dây dẫn.",
+      "không tạo ra điện trường."
+     ],
+     "ans": 1,
+     "exp": "Proton mang điện tích nên tạo ra điện trường xung quanh nó. Từ trường chỉ do điện tích chuyển động (dòng điện) hoặc nam châm tạo ra, nên proton đứng yên không tạo ra từ trường."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Khi ở gần nhau,",
+     "opts": [
+      "hai điện tích trái dấu đẩy nhau.",
+      "hai cực từ khác loại của hai nam châm hút nhau.",
+      "hai dòng điện cùng chiều đẩy nhau.",
+      "hai dòng điện ngược chiều hút nhau."
+     ],
+     "ans": 1,
+     "exp": "Hai cực từ khác loại hút nhau. Hai điện tích trái dấu hút nhau; hai dòng điện cùng chiều hút nhau, ngược chiều đẩy nhau."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Khi truyền cùng một nhiệt lượng cho hai vật có cùng khối lượng được làm từ hai chất khác nhau, trong điều kiện không xảy ra sự chuyển thể, phát biểu nào sau đây là đúng?",
+     "opts": [
+      "Hai vật có độ biến thiên nhiệt độ bằng nhau.",
+      "Hai vật không thay đổi nhiệt độ.",
+      "Vật được làm từ chất có nhiệt dung riêng lớn hơn có độ biến thiên nhiệt độ nhỏ hơn.",
+      "Vật được làm từ chất có nhiệt dung riêng lớn hơn có độ biến thiên nhiệt độ lớn hơn."
+     ],
+     "ans": 2,
+     "exp": "Q = m·c·ΔT nên ΔT = Q/(m·c). Cùng Q và m thì chất có nhiệt dung riêng c lớn hơn có ΔT nhỏ hơn."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Khi một khối khí lí tưởng xác định dãn nở đẳng nhiệt thì",
+     "opts": [
+      "áp suất của khối khí giảm.",
+      "nội năng của khối khí tăng.",
+      "nội năng của khối khí giảm.",
+      "áp suất của khối khí không đổi."
+     ],
+     "ans": 0,
+     "exp": "Quá trình đẳng nhiệt: p·V = hằng số nên khi thể tích tăng thì áp suất giảm. Nhiệt độ không đổi nên nội năng của khí lí tưởng không đổi."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Khi đun một ấm nước, lúc nước đang sôi, dù tiếp tục được cung cấp nhiệt lượng thì nhiệt độ vẫn ở 100 °C cho đến khi cạn nước. Phát biểu nào sau đây là đúng?",
+     "opts": [
+      "Do nhiệt độ của nước không thay đổi nên nội năng của khối nước trong ấm không đổi.",
+      "Nhiệt lượng cung cấp cho nước đang sôi làm tăng tốc độ trung bình của các phân tử nước.",
+      "Nhiệt lượng cung cấp cho nước đang sôi dùng để phá vỡ liên kết giữa các phân tử nước.",
+      "Việc đun với công suất nhiệt cao hơn sẽ làm nhiệt độ sôi của nước cao hơn 100 °C."
+     ],
+     "ans": 2,
+     "exp": "Khi đang sôi, nhiệt lượng cung cấp làm tăng thế năng tương tác (phá vỡ liên kết giữa các phân tử) để chuyển từ lỏng sang hơi, còn động năng trung bình của phân tử không đổi nên nhiệt độ giữ nguyên. Nội năng vẫn tăng."
+    },
+    {
+     "type": "tf",
+     "lv": "Thông hiểu",
+     "pts": 1,
+     "q": "Cuối thế kỷ XIX, quan điểm phổ biến cho rằng nguyên tử là một khối cầu trung hòa về điện. Tuy nhiên, cấu trúc bên trong của nguyên tử vẫn là một bí ẩn. Năm 1904, Thomson đã đề xuất mô hình nguyên tử gồm các electron nằm rải rác trong một khối cầu tích điện dương phân bố đều. Để kiểm tra tính đúng đắn của mô hình này, Rutherford cùng cộng sự đã thực hiện thí nghiệm bắn phá một lá vàng mỏng bằng chùm hạt alpha.",
+     "items": [
+      "Kết quả thí nghiệm cho thấy phần lớn hạt alpha đi thẳng qua lá vàng, một số ít bị lệch hướng (tán xạ) với các góc khác nhau.",
+      "Kết quả thí nghiệm này cho thấy nguyên tử không có cấu tạo như mô hình nguyên tử của Thomson.",
+      "Các hạt alpha bị tán xạ với các góc khác nhau là do chúng tương tác điện với electron.",
+      "Kết quả thí nghiệm này chứng minh các electron chuyển động theo quỹ đạo dừng quanh hạt nhân."
+     ],
+     "tfans": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "exp": "a) Đúng: phần lớn hạt alpha xuyên thẳng, một số ít bị lệch. b) Đúng: nếu điện tích dương phân bố đều như mô hình Thomson thì hạt alpha không bị lệch với góc lớn, nên mô hình đó không đúng. c) Sai: hạt alpha bị tán xạ chủ yếu do lực đẩy tĩnh điện với hạt nhân mang điện dương, khối lượng lớn và tập trung ở một vùng rất nhỏ (electron quá nhẹ nên ảnh hưởng không đáng kể). d) Sai: khái niệm quỹ đạo dừng thuộc mô hình Bohr, không phải kết luận của thí nghiệm Rutherford."
+    },
+    {
+     "type": "tf",
+     "lv": "Thông hiểu",
+     "pts": 1,
+     "q": "Ở một mặt phẳng nằm ngang cố định trong một từ trường đều có các đường sức từ nằm ngang, đặt một đoạn dây dẫn thẳng có dòng điện không đổi sao cho chiều của dòng điện hợp với chiều của đường sức một góc α. Khi thay đổi góc α, đoạn dây vẫn nằm trong mặt phẳng cố định nói trên.",
+     "items": [
+      "Khi đặt đoạn dây song song với các đường sức từ, không có lực từ tác dụng lên đoạn dây.",
+      "Lực từ tác dụng lên đoạn dây có phương vuông góc với cả đoạn dây và đường sức từ.",
+      "Khi thay đổi góc α thì phương của lực từ tác dụng lên đoạn dây cũng thay đổi.",
+      "Lực từ tác dụng lên đoạn dây có độ lớn cực đại khi đoạn dây vuông góc với đường sức từ."
+     ],
+     "tfans": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "exp": "Lực từ F = B·I·ℓ·sin α. a) Đúng: song song thì sin α = 0 nên F = 0. b) Đúng: lực từ vuông góc với mặt phẳng chứa đoạn dây và đường sức từ. c) Sai: đoạn dây và đường sức từ đều nằm trong mặt phẳng ngang cố định nên lực từ luôn có phương thẳng đứng, không đổi khi α thay đổi (chỉ độ lớn đổi). d) Đúng: F cực đại khi sin α = 1."
+    },
+    {
+     "type": "tf",
+     "lv": "Vận dụng",
+     "pts": 1,
+     "q": "Một xilanh cách nhiệt nằm ngang được chia thành hai ngăn kín bởi một pit-tông cách nhiệt có thể dịch chuyển không ma sát. Trong mỗi ngăn có một lượng khí lí tưởng xác định. Ban đầu hệ ở trạng thái cân bằng. Giả sử làm dịch chuyển pit-tông để nén khí ở ngăn 1.",
+     "items": [
+      "Nội năng của khối khí ở ngăn 1 không đổi do ngăn này được cách nhiệt.",
+      "Khối khí ở ngăn 1 và khối khí ở ngăn 2 đều nhận công từ pit-tông.",
+      "Nhiệt độ của khối khí ở ngăn 2 giảm.",
+      "Khối khí ở ngăn 1 và khối khí ở ngăn 2 đều không nhận nhiệt lượng từ môi trường bên ngoài."
+     ],
+     "tfans": [
+      false,
+      false,
+      true,
+      true
+     ],
+     "exp": "a) Sai: ngăn 1 bị nén nên nhận công, mà Q = 0 nên nội năng tăng. b) Sai: pit-tông dịch chuyển về phía ngăn 2 làm ngăn 2 giãn ra, tức là khối khí ở ngăn 2 sinh công chứ không nhận công. c) Đúng: ngăn 2 cách nhiệt, sinh công (A < 0) và Q = 0 nên nội năng giảm, nhiệt độ giảm. d) Đúng: cả hai ngăn đều cách nhiệt với bên ngoài nên không nhận nhiệt lượng."
+    },
+    {
+     "type": "tf",
+     "lv": "Vận dụng",
+     "pts": 1,
+     "q": "Nhiệt dung riêng của nước được xác định bằng công thức c = Q/(m·ΔT). Trong đó, Q là nhiệt lượng cần cung cấp, m là khối lượng của nước, ΔT là độ thay đổi nhiệt độ của nước. Thảo luận về công thức này, một nhóm học sinh cho rằng: nhiệt dung riêng của nước phụ thuộc vào khối lượng của nước. Để kiểm tra giả thuyết, họ dùng nhiệt lượng kế có dây điện trở hoạt động với dòng điện có cường độ I và hiệu điện thế U không đổi, cân, nhiệt kế, đồng hồ và làm thí nghiệm theo các bước sau: (1) Cho một lượng nước có khối lượng m ở nhiệt độ T₁ (nhiệt độ phòng) vào bình nhiệt lượng kế. Sau khoảng thời gian Δt tính từ lúc cấp điện cho dây điện trở, nhiệt độ của nước trong bình là T₂. (2) Tính giá trị nhiệt dung riêng của nước. (3) Lặp lại bước (1) và bước (2) với các giá trị khối lượng m khác nhau. Kết quả thí nghiệm cho thấy nhiệt dung riêng của nước không phụ thuộc vào khối lượng của nước.",
+     "items": [
+      "Khoảng thời gian cấp điện Δt càng lớn thì nhiệt lượng do dây điện trở tỏa ra càng lớn.",
+      "Tất cả nhiệt lượng do dây điện trở tỏa ra đều được dùng để làm tăng nhiệt độ của nước.",
+      "Nhiệt độ T₂ càng lớn thì nhiệt lượng bị mất mát càng nhỏ.",
+      "Kết quả thí nghiệm bác bỏ giả thuyết của nhóm học sinh."
+     ],
+     "tfans": [
+      true,
+      false,
+      false,
+      true
+     ],
+     "exp": "a) Đúng: nhiệt lượng tỏa ra Q = U·I·Δt tỉ lệ với Δt. b) Sai: một phần nhiệt lượng bị mất mát ra môi trường và làm nóng bình, nhiệt kế nên không phải tất cả dùng để tăng nhiệt độ của nước. c) Sai: T₂ càng lớn thì chênh lệch nhiệt độ với môi trường càng lớn nên nhiệt lượng mất mát càng lớn. d) Đúng: giả thuyết cho rằng nhiệt dung riêng phụ thuộc khối lượng nước, nhưng kết quả cho thấy không phụ thuộc, nên giả thuyết bị bác bỏ.",
+     "img": "ly2026-0247-ii4.png"
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.25,
+     "q": "Một thanh kim loại có chiều dài ℓ = 25,0 cm chuyển động đều với tốc độ v = 55,0 cm/s dọc theo hai thanh ray kim loại song song, được nối với nhau bằng một dây dẫn ở một đầu. Hệ thống ở trong một từ trường đều có cảm ứng từ vuông góc, hướng ra khỏi mặt phẳng hình vẽ và có độ lớn B = 0,350 T. Khi đó, suất điện động cảm ứng xuất hiện trong thanh kim loại có độ lớn |e_c| = Bℓv. Thanh kim loại có điện trở là 18,0 Ω, các thanh ray và dây nối có điện trở không đáng kể. Cường độ dòng điện trong thanh kim loại là bao nhiêu miliampe (mA) (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm)?",
+     "ans": "2,67",
+     "exp": "|e_c| = Bℓv = 0,350 × 0,250 × 0,550 = 0,048125 V. I = e/R = 0,048125/18,0 ≈ 2,67·10⁻³ A = 2,67 mA.",
+     "img": "ly2026-0247-iii12.png"
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.25,
+     "q": "Một thanh kim loại có chiều dài ℓ = 25,0 cm chuyển động đều với tốc độ v = 55,0 cm/s dọc theo hai thanh ray kim loại song song, được nối với nhau bằng một dây dẫn ở một đầu. Hệ thống ở trong một từ trường đều có cảm ứng từ vuông góc, hướng ra khỏi mặt phẳng hình vẽ và có độ lớn B = 0,350 T. Khi đó, suất điện động cảm ứng xuất hiện trong thanh kim loại có độ lớn |e_c| = Bℓv. Thanh kim loại có điện trở là 18,0 Ω, các thanh ray và dây nối có điện trở không đáng kể. Công suất toả nhiệt ở thanh kim loại là bao nhiêu milioát (mW) (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm)?",
+     "ans": "0,13",
+     "exp": "P = e²/R = 0,048125²/18,0 ≈ 1,29·10⁻⁴ W ≈ 0,13 mW.",
+     "img": "ly2026-0247-iii12.png"
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.25,
+     "q": "Trước khi khởi hành, người lái xe điều chỉnh áp suất khí trong lốp xe ô tô về giá trị khuyến nghị của nhà sản xuất. Khi đó, nhiệt độ của khí trong lốp xe là 14,5 °C. Sau khi lái xe được một quãng đường, cảm biến cho biết nhiệt độ của khí trong lốp là 48,5 °C. Coi khí trong lốp xe là khí lí tưởng và thể tích lốp xe không đổi. Lấy T(K) = t(°C) + 273. Áp suất khí trong lốp xe đã tăng thêm bao nhiêu phần trăm so với giá trị khuyến nghị (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần mười)?",
+     "ans": "11,8",
+     "exp": "Thể tích không đổi nên p₂/p₁ = T₂/T₁ = 321,5/287,5 ≈ 1,1183. Áp suất tăng thêm (1,1183 − 1) × 100% ≈ 11,8%."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng cao",
+     "pts": 0.25,
+     "q": "Trước khi khởi hành, người lái xe điều chỉnh áp suất khí trong lốp xe ô tô về giá trị khuyến nghị của nhà sản xuất. Khi đó, nhiệt độ của khí trong lốp xe là 14,5 °C. Sau khi lái xe được một quãng đường, cảm biến cho biết nhiệt độ của khí trong lốp là 48,5 °C. Coi khí trong lốp xe là khí lí tưởng và thể tích lốp xe không đổi. Lấy T(K) = t(°C) + 273. Người lái xe giảm áp suất khí trong lốp về giá trị khuyến nghị bằng cách xả bớt một lượng khí qua van. Nhiệt độ của khí trong lốp xe vẫn giữ ở mức 48,5 °C. Khối lượng khí đã được xả ra ngoài bằng bao nhiêu phần trăm khối lượng khí trong lốp xe trước khi xả (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần mười)?",
+     "ans": "10,6",
+     "exp": "Ở cùng nhiệt độ và thể tích, khối lượng khí tỉ lệ với áp suất. Khối lượng khí còn lại so với trước khi xả là p₁/p₂ = 287,5/321,5 ≈ 0,8943. Phần đã xả ra là (1 − 0,8943) × 100% ≈ 10,6%."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.25,
+     "q": "Một pin hạt nhân sử dụng đồng vị phóng xạ plutonium ²³⁸₉₄Pu với hằng số phóng xạ λ = 2,50·10⁻¹⁰ s⁻¹ để cung cấp năng lượng cho xe tự hành trên Hỏa Tinh. Tại thời điểm đưa vào sử dụng để phát điện (thời điểm ban đầu), pin hạt nhân này chứa 8,60·10²⁴ hạt nhân ²³⁸₉₄Pu. Biết mỗi phân rã hạt nhân ²³⁸₉₄Pu toả ra năng lượng là 8,97·10⁻¹³ J và toàn bộ năng lượng này biến thành nhiệt. Trong đó, chỉ có 6,20% năng lượng nhiệt chuyển thành năng lượng điện. Biết một năm có 365 ngày, một ngày có 86400 s. Năng lượng điện do pin cung cấp trong giây đầu tiên tính từ thời điểm ban đầu là bao nhiêu kilôjun (kJ) (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm)?",
+     "ans": "0,12",
+     "exp": "Số hạt nhân phân rã trong giây đầu: ΔN = N₀(1 − e^(−λ·1)) ≈ 8,60·10²⁴ × 2,50·10⁻¹⁰ = 2,15·10¹⁵. Năng lượng nhiệt: 2,15·10¹⁵ × 8,97·10⁻¹³ ≈ 1928,6 J. Năng lượng điện: 6,20% × 1928,6 ≈ 119,6 J ≈ 0,12 kJ."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng cao",
+     "pts": 0.25,
+     "q": "Một pin hạt nhân sử dụng đồng vị phóng xạ plutonium ²³⁸₉₄Pu với hằng số phóng xạ λ = 2,50·10⁻¹⁰ s⁻¹ để cung cấp năng lượng cho xe tự hành trên Hỏa Tinh. Tại thời điểm đưa vào sử dụng để phát điện (thời điểm ban đầu), pin hạt nhân này chứa 8,60·10²⁴ hạt nhân ²³⁸₉₄Pu. Biết mỗi phân rã hạt nhân ²³⁸₉₄Pu toả ra năng lượng là 8,97·10⁻¹³ J và toàn bộ năng lượng này biến thành nhiệt. Trong đó, chỉ có 6,20% năng lượng nhiệt chuyển thành năng lượng điện. Biết một năm có 365 ngày, một ngày có 86400 s. Ở thời điểm t = 25,0 năm kể từ thời điểm ban đầu, số lượng hạt nhân ²³⁸₉₄Pu chưa phân rã trong pin là x·10²⁴ hạt nhân. Tìm x (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm).",
+     "ans": "7,06",
+     "exp": "t = 25,0 × 365 × 86400 = 7,884·10⁸ s. N = N₀·e^(−λt) = 8,60·10²⁴ × e^(−2,50·10⁻¹⁰ × 7,884·10⁸) = 8,60·10²⁴ × e^(−0,1971) ≈ 7,06·10²⁴. Vậy x ≈ 7,06."
+    }
+   ]
   }
  ]
 }
