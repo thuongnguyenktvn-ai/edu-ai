@@ -278,6 +278,34 @@ function answered(q, a) {
 const blankAns = q => { const t = qType(q); return t === "tf" ? [null, null, null, null] : t === "short" ? "" : -1; };
 const qPts = q => (q.pts > 0 ? q.pts : 1);
 const imgHtml = q => q.img ? '<img class="qimg" src="/img/' + encodeURIComponent(q.img) + '" alt="Hình minh họa câu hỏi" onerror="this.outerHTML=\'<div class=&quot;meta&quot; style=&quot;color:var(--bad)&quot;>(Chưa tải được hình của câu này, hãy báo người quản trị web.)</div>\'">' : "";
+// ---- Đánh số và tiêu đề phần theo kiểu đề thi thật (chỉ áp dụng cho đề chính thống) ----
+const PART_NAME = { mcq: "I", tf: "II", short: "III" };
+function qNum(e, i) {
+  if (!e.official) return i + 1;
+  const t = qType(e.questions[i]); let k = 0;
+  for (let j = 0; j <= i; j++) if (qType(e.questions[j]) === t) k++;
+  return k;
+}
+function partHeadHtml(e, i, cls) {
+  if (!e.official) return "";
+  const t = qType(e.questions[i]);
+  if (i > 0 && qType(e.questions[i - 1]) === t) return "";
+  const n = e.questions.filter(q => qType(q) === t).length;
+  const txt = t === "mcq" ? "Thí sinh trả lời từ câu 1 đến câu " + n + ". Mỗi câu hỏi thí sinh chỉ chọn một phương án."
+    : t === "tf" ? "Thí sinh trả lời từ câu 1 đến câu " + n + ". Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai."
+    : "Thí sinh trả lời từ câu 1 đến câu " + n + ".";
+  const note = e.partNotes && e.partNotes[t] ? " " + e.partNotes[t] : "";
+  return '<div class="' + cls + '"><b>PHẦN ' + PART_NAME[t] + ':</b> ' + esc(txt + note) + '</div>';
+}
+// Đoạn dữ kiện dùng chung cho nhiều câu liên tiếp (chỉ hiện một lần, trước câu đầu nhóm)
+function ctxHtml(e, i, cls) {
+  const q = e.questions[i];
+  if (!q.ctxId || !q.ctx) return "";
+  if (i > 0 && e.questions[i - 1].ctxId === q.ctxId) return "";
+  const nums = []; e.questions.forEach((x, j) => { if (x.ctxId === q.ctxId) nums.push(qNum(e, j)); });
+  const label = nums.length > 2 ? "câu " + nums[0] + " đến " + nums[nums.length - 1] : "câu " + nums.join(" và ");
+  return '<div class="' + cls + '"><i>Nội dung ' + label + ':</i> ' + esc(q.ctx) + '</div>' + imgHtml({ img: q.ctxImg });
+}
 const yn = v => v === true ? "Đúng" : v === false ? "Sai" : "chưa chọn";
 
 function setNav(name) {
@@ -297,11 +325,11 @@ function printExam(id, mode) {
   const src = e.official ? " Nguồn: " + esc(e.source || "") + (e.year ? " " + e.year : "") + "." : "";
   const paperQ = (q, i) => {
     const t = qType(q);
-    let inner = '<div><b>Câu ' + (i + 1) + '.</b> (' + esc(q.lv) + ') ' + esc(q.q) + '</div>' + imgHtml(q);
+    let inner = '<div><b>Câu ' + qNum(e, i) + '.</b> ' + (e.official ? '' : '(' + esc(q.lv) + ') ') + esc(q.q) + '</div>' + imgHtml(q);
     if (t === "tf") inner += q.items.map((it, j) => '<div class="po"><b>' + "abcd"[j] + ')</b> ' + esc(it) + ' &nbsp;&nbsp; ☐ Đúng &nbsp; ☐ Sai</div>').join("");
     else if (t === "short") inner += '<div class="po">Trả lời: ..............................</div>';
     else inner += q.opts.map((o, j) => '<div class="po"><b>' + "ABCD"[j] + '.</b> ' + esc(o) + '</div>').join("");
-    return '<div class="pq">' + inner + '</div>';
+    return partHeadHtml(e, i, "pr-h") + ctxHtml(e, i, "pq") + '<div class="pq">' + inner + '</div>';
   };
   const keyOf = q => qType(q) === "tf" ? q.tfans.map((v, j) => "abcd"[j] + "-" + (v ? "Đ" : "S")).join(" ") : qType(q) === "short" ? q.ans : "ABCD"[q.ans];
   const paper =
@@ -316,10 +344,10 @@ function printExam(id, mode) {
       '<div class="pagebrk"></div><h1>Đáp án và lời giải</h1>' +
       '<div class="pr-meta">' + esc(e.title) + '</div>' +
       '<div class="pr-h">Bảng đáp án</div>' +
-      '<div class="pr-key">' + e.questions.map((q, i) => '<span><b>' + (i + 1) + '.</b> ' + esc(keyOf(q)) + '</span>').join("") + '</div>' +
+      '<div class="pr-key">' + e.questions.map((q, i) => '<span><b>' + (e.official ? PART_NAME[qType(q)] + '.' : '') + qNum(e, i) + '.</b> ' + esc(keyOf(q)) + '</span>').join("") + '</div>' +
       '<div class="pr-h">Lời giải</div>' +
       e.questions.map((q, i) =>
-        '<div class="pq"><b>Câu ' + (i + 1) + ':</b> đáp án ' + esc(keyOf(q)) + '<div class="pe">' + esc(q.exp || "(chưa có lời giải)") + '</div></div>').join("");
+        '<div class="pq"><b>' + (e.official ? 'Phần ' + PART_NAME[qType(q)] + ', câu ' : 'Câu ') + qNum(e, i) + ':</b> đáp án ' + esc(keyOf(q)) + '<div class="pe">' + esc(q.exp || "(chưa có lời giải)") + '</div></div>').join("");
   }
   document.getElementById("print-area").innerHTML = paper + keyPart + '<div class="pr-ft">EDU AI · Phiên bản thử nghiệm</div>';
   const prevTitle = document.title;
@@ -386,7 +414,8 @@ function startExam(id) {
     '<p class="sub">' + esc(e.subject) + ' · ' + e.questions.length + ' câu · ' + e.minutes + ' phút</p>' +
     '<div class="bar"><span id="prog"></span><span class="time" id="time"></span></div>' +
     e.questions.map((q, i) =>
-      '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span>' + (qType(q) === "tf" ? '<span class="lv">Đúng/sai</span>' : qType(q) === "short" ? '<span class="lv">Trả lời ngắn</span>' : '') + '</div>' +
+      partHeadHtml(e, i, "sect") + ctxHtml(e, i, "exp") +
+      '<div class="q"><div><b>Câu ' + qNum(e, i) + '.</b><span class="lv">' + esc(q.lv) + '</span>' + (qType(q) === "tf" ? '<span class="lv">Đúng/sai</span>' : qType(q) === "short" ? '<span class="lv">Trả lời ngắn</span>' : '') + '</div>' +
       '<p>' + esc(q.q) + '</p>' + imgHtml(q) + answerInputHtml(q, i) + '</div>').join("") +
     '<div class="actions"><button class="btn" data-submit="1">Nộp bài</button>' +
     '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="de">In đề trắng (không đáp án)</button>' +
@@ -474,7 +503,8 @@ function resultQHtml(q, i, mine) {
   } else {
     body = q.opts.map((o, j) => '<div class="opt' + (j === q.ans ? " right" : (j === mine ? " wrong" : "")) + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + (j === q.ans ? " ✓" : "") + '</span></div>').join("");
   }
-  return '<div class="q"><div><b>Câu ' + (i + 1) + '.</b><span class="lv">' + esc(q.lv) + '</span> ' + badge + '</div>' +
+  const e = state.exam;
+  return partHeadHtml(e, i, "sect") + ctxHtml(e, i, "exp") + '<div class="q"><div><b>Câu ' + qNum(e, i) + '.</b><span class="lv">' + esc(q.lv) + '</span> ' + badge + '</div>' +
     '<p>' + esc(q.q) + '</p>' + imgHtml(q) + body + '<div class="exp"><b>Lời giải:</b> ' + esc(q.exp || "(chưa có lời giải)") + '</div></div>';
 }
 function showResult() {

@@ -959,53 +959,64 @@
      "type": "short",
      "lv": "Vận dụng",
      "pts": 0.25,
-     "q": "Một thanh kim loại có chiều dài ℓ = 25,0 cm chuyển động đều với tốc độ v = 55,0 cm/s dọc theo hai thanh ray kim loại song song, được nối với nhau bằng một dây dẫn ở một đầu. Hệ thống ở trong một từ trường đều có cảm ứng từ vuông góc, hướng ra khỏi mặt phẳng hình vẽ và có độ lớn B = 0,350 T. Khi đó, suất điện động cảm ứng xuất hiện trong thanh kim loại có độ lớn |e_c| = Bℓv. Thanh kim loại có điện trở là 18,0 Ω, các thanh ray và dây nối có điện trở không đáng kể. Cường độ dòng điện trong thanh kim loại là bao nhiêu miliampe (mA) (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm)?",
+     "q": "Cường độ dòng điện trong thanh kim loại là bao nhiêu miliampe (mA) (làm tròn kết quả đến chữ số hàng phần trăm)?",
      "ans": "2,67",
      "exp": "|e_c| = Bℓv = 0,350 × 0,250 × 0,550 = 0,048125 V. I = e/R = 0,048125/18,0 ≈ 2,67·10⁻³ A = 2,67 mA.",
-     "img": "ly2026-0247-iii12.png"
+     "ctxId": "g12",
+     "ctx": "Một thanh kim loại có chiều dài ℓ = 25,0 cm chuyển động đều với tốc độ v = 55,0 cm/s dọc theo hai thanh ray kim loại song song, được nối với nhau bằng một dây dẫn ở một đầu. Hệ thống ở trong một từ trường đều có cảm ứng từ vuông góc, hướng ra khỏi mặt phẳng hình vẽ và có độ lớn B = 0,350 T. Khi đó, suất điện động cảm ứng xuất hiện trong thanh kim loại có độ lớn |e_c| = Bℓv. Thanh kim loại có điện trở là 18,0 Ω, các thanh ray và dây nối có điện trở không đáng kể.",
+     "ctxImg": "ly2026-0247-iii12.png"
     },
     {
      "type": "short",
      "lv": "Vận dụng",
      "pts": 0.25,
-     "q": "Một thanh kim loại có chiều dài ℓ = 25,0 cm chuyển động đều với tốc độ v = 55,0 cm/s dọc theo hai thanh ray kim loại song song, được nối với nhau bằng một dây dẫn ở một đầu. Hệ thống ở trong một từ trường đều có cảm ứng từ vuông góc, hướng ra khỏi mặt phẳng hình vẽ và có độ lớn B = 0,350 T. Khi đó, suất điện động cảm ứng xuất hiện trong thanh kim loại có độ lớn |e_c| = Bℓv. Thanh kim loại có điện trở là 18,0 Ω, các thanh ray và dây nối có điện trở không đáng kể. Công suất toả nhiệt ở thanh kim loại là bao nhiêu milioát (mW) (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm)?",
+     "q": "Công suất toả nhiệt ở thanh kim loại là bao nhiêu milioát (mW) (làm tròn kết quả đến chữ số hàng phần trăm)?",
      "ans": "0,13",
      "exp": "P = e²/R = 0,048125²/18,0 ≈ 1,29·10⁻⁴ W ≈ 0,13 mW.",
-     "img": "ly2026-0247-iii12.png"
+     "ctxId": "g12"
     },
     {
      "type": "short",
      "lv": "Vận dụng",
      "pts": 0.25,
-     "q": "Trước khi khởi hành, người lái xe điều chỉnh áp suất khí trong lốp xe ô tô về giá trị khuyến nghị của nhà sản xuất. Khi đó, nhiệt độ của khí trong lốp xe là 14,5 °C. Sau khi lái xe được một quãng đường, cảm biến cho biết nhiệt độ của khí trong lốp là 48,5 °C. Coi khí trong lốp xe là khí lí tưởng và thể tích lốp xe không đổi. Lấy T(K) = t(°C) + 273. Áp suất khí trong lốp xe đã tăng thêm bao nhiêu phần trăm so với giá trị khuyến nghị (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần mười)?",
+     "q": "Áp suất khí trong lốp xe đã tăng thêm bao nhiêu phần trăm so với giá trị khuyến nghị (làm tròn kết quả đến chữ số hàng phần mười)?",
      "ans": "11,8",
-     "exp": "Thể tích không đổi nên p₂/p₁ = T₂/T₁ = 321,5/287,5 ≈ 1,1183. Áp suất tăng thêm (1,1183 − 1) × 100% ≈ 11,8%."
+     "exp": "Thể tích không đổi nên p₂/p₁ = T₂/T₁ = 321,5/287,5 ≈ 1,1183. Áp suất tăng thêm (1,1183 − 1) × 100% ≈ 11,8%.",
+     "ctxId": "g34",
+     "ctx": "Trước khi khởi hành, người lái xe điều chỉnh áp suất khí trong lốp xe ô tô về giá trị khuyến nghị của nhà sản xuất. Khi đó, nhiệt độ của khí trong lốp xe là 14,5 °C. Sau khi lái xe được một quãng đường, cảm biến cho biết nhiệt độ của khí trong lốp là 48,5 °C. Coi khí trong lốp xe là khí lí tưởng và thể tích lốp xe không đổi. Lấy T(K) = t(°C) + 273."
     },
     {
      "type": "short",
      "lv": "Vận dụng cao",
      "pts": 0.25,
-     "q": "Trước khi khởi hành, người lái xe điều chỉnh áp suất khí trong lốp xe ô tô về giá trị khuyến nghị của nhà sản xuất. Khi đó, nhiệt độ của khí trong lốp xe là 14,5 °C. Sau khi lái xe được một quãng đường, cảm biến cho biết nhiệt độ của khí trong lốp là 48,5 °C. Coi khí trong lốp xe là khí lí tưởng và thể tích lốp xe không đổi. Lấy T(K) = t(°C) + 273. Người lái xe giảm áp suất khí trong lốp về giá trị khuyến nghị bằng cách xả bớt một lượng khí qua van. Nhiệt độ của khí trong lốp xe vẫn giữ ở mức 48,5 °C. Khối lượng khí đã được xả ra ngoài bằng bao nhiêu phần trăm khối lượng khí trong lốp xe trước khi xả (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần mười)?",
+     "q": "Người lái xe giảm áp suất khí trong lốp về giá trị khuyến nghị bằng cách xả bớt một lượng khí qua van. Nhiệt độ của khí trong lốp xe vẫn giữ ở mức 48,5 °C. Khối lượng khí đã được xả ra ngoài bằng bao nhiêu phần trăm khối lượng khí trong lốp xe trước khi xả (làm tròn kết quả đến chữ số hàng phần mười)?",
      "ans": "10,6",
-     "exp": "Ở cùng nhiệt độ và thể tích, khối lượng khí tỉ lệ với áp suất. Khối lượng khí còn lại so với trước khi xả là p₁/p₂ = 287,5/321,5 ≈ 0,8943. Phần đã xả ra là (1 − 0,8943) × 100% ≈ 10,6%."
+     "exp": "Ở cùng nhiệt độ và thể tích, khối lượng khí tỉ lệ với áp suất. Khối lượng khí còn lại so với trước khi xả là p₁/p₂ = 287,5/321,5 ≈ 0,8943. Phần đã xả ra là (1 − 0,8943) × 100% ≈ 10,6%.",
+     "ctxId": "g34"
     },
     {
      "type": "short",
      "lv": "Vận dụng",
      "pts": 0.25,
-     "q": "Một pin hạt nhân sử dụng đồng vị phóng xạ plutonium ²³⁸₉₄Pu với hằng số phóng xạ λ = 2,50·10⁻¹⁰ s⁻¹ để cung cấp năng lượng cho xe tự hành trên Hỏa Tinh. Tại thời điểm đưa vào sử dụng để phát điện (thời điểm ban đầu), pin hạt nhân này chứa 8,60·10²⁴ hạt nhân ²³⁸₉₄Pu. Biết mỗi phân rã hạt nhân ²³⁸₉₄Pu toả ra năng lượng là 8,97·10⁻¹³ J và toàn bộ năng lượng này biến thành nhiệt. Trong đó, chỉ có 6,20% năng lượng nhiệt chuyển thành năng lượng điện. Biết một năm có 365 ngày, một ngày có 86400 s. Năng lượng điện do pin cung cấp trong giây đầu tiên tính từ thời điểm ban đầu là bao nhiêu kilôjun (kJ) (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm)?",
+     "q": "Năng lượng điện do pin cung cấp trong giây đầu tiên tính từ thời điểm ban đầu là bao nhiêu kilôjun (kJ) (làm tròn kết quả đến chữ số hàng phần trăm)?",
      "ans": "0,12",
-     "exp": "Số hạt nhân phân rã trong giây đầu: ΔN = N₀(1 − e^(−λ·1)) ≈ 8,60·10²⁴ × 2,50·10⁻¹⁰ = 2,15·10¹⁵. Năng lượng nhiệt: 2,15·10¹⁵ × 8,97·10⁻¹³ ≈ 1928,6 J. Năng lượng điện: 6,20% × 1928,6 ≈ 119,6 J ≈ 0,12 kJ."
+     "exp": "Số hạt nhân phân rã trong giây đầu: ΔN = N₀(1 − e^(−λ·1)) ≈ 8,60·10²⁴ × 2,50·10⁻¹⁰ = 2,15·10¹⁵. Năng lượng nhiệt: 2,15·10¹⁵ × 8,97·10⁻¹³ ≈ 1928,6 J. Năng lượng điện: 6,20% × 1928,6 ≈ 119,6 J ≈ 0,12 kJ.",
+     "ctxId": "g56",
+     "ctx": "Một pin hạt nhân sử dụng đồng vị phóng xạ plutonium ²³⁸₉₄Pu với hằng số phóng xạ λ = 2,50·10⁻¹⁰ s⁻¹ để cung cấp năng lượng cho xe tự hành trên Hỏa Tinh. Tại thời điểm đưa vào sử dụng để phát điện (thời điểm ban đầu), pin hạt nhân này chứa 8,60·10²⁴ hạt nhân ²³⁸₉₄Pu. Biết mỗi phân rã hạt nhân ²³⁸₉₄Pu toả ra năng lượng là 8,97·10⁻¹³ J và toàn bộ năng lượng này biến thành nhiệt. Trong đó, chỉ có 6,20% năng lượng nhiệt chuyển thành năng lượng điện. Biết một năm có 365 ngày, một ngày có 86400 s."
     },
     {
      "type": "short",
      "lv": "Vận dụng cao",
      "pts": 0.25,
-     "q": "Một pin hạt nhân sử dụng đồng vị phóng xạ plutonium ²³⁸₉₄Pu với hằng số phóng xạ λ = 2,50·10⁻¹⁰ s⁻¹ để cung cấp năng lượng cho xe tự hành trên Hỏa Tinh. Tại thời điểm đưa vào sử dụng để phát điện (thời điểm ban đầu), pin hạt nhân này chứa 8,60·10²⁴ hạt nhân ²³⁸₉₄Pu. Biết mỗi phân rã hạt nhân ²³⁸₉₄Pu toả ra năng lượng là 8,97·10⁻¹³ J và toàn bộ năng lượng này biến thành nhiệt. Trong đó, chỉ có 6,20% năng lượng nhiệt chuyển thành năng lượng điện. Biết một năm có 365 ngày, một ngày có 86400 s. Ở thời điểm t = 25,0 năm kể từ thời điểm ban đầu, số lượng hạt nhân ²³⁸₉₄Pu chưa phân rã trong pin là x·10²⁴ hạt nhân. Tìm x (không làm tròn kết quả các phép tính trung gian, làm tròn kết quả đến chữ số hàng phần trăm).",
+     "q": "Ở thời điểm t = 25,0 năm kể từ thời điểm ban đầu, số lượng hạt nhân ²³⁸₉₄Pu chưa phân rã trong pin là x·10²⁴ hạt nhân. Tìm x (làm tròn kết quả đến chữ số hàng phần trăm).",
      "ans": "7,06",
-     "exp": "t = 25,0 × 365 × 86400 = 7,884·10⁸ s. N = N₀·e^(−λt) = 8,60·10²⁴ × e^(−2,50·10⁻¹⁰ × 7,884·10⁸) = 8,60·10²⁴ × e^(−0,1971) ≈ 7,06·10²⁴. Vậy x ≈ 7,06."
+     "exp": "t = 25,0 × 365 × 86400 = 7,884·10⁸ s. N = N₀·e^(−λt) = 8,60·10²⁴ × e^(−2,50·10⁻¹⁰ × 7,884·10⁸) = 8,60·10²⁴ × e^(−0,1971) ≈ 7,06·10²⁴. Vậy x ≈ 7,06.",
+     "ctxId": "g56"
     }
-   ]
+   ],
+   "partNotes": {
+    "short": "(Không làm tròn kết quả các phép tính trung gian ở các câu hỏi từ câu 1 đến câu 6)"
+   }
   }
  ]
 }

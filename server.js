@@ -401,6 +401,11 @@ function cleanOfficialQ(q) {
   if (!q || typeof q.q !== "string" || !q.q.trim() || !LEVELS.includes(q.lv)) return null;
   const base = { q: q.q.trim().slice(0, 3000), lv: q.lv, exp: String(q.exp || "").trim().slice(0, 3000) };
   if (typeof q.img === "string" && IMG_RE.test(q.img)) base.img = q.img;
+  if (typeof q.ctxImg === "string" && IMG_RE.test(q.ctxImg)) base.ctxImg = q.ctxImg;
+  if (typeof q.ctxId === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(q.ctxId)) {
+    base.ctxId = q.ctxId;
+    if (typeof q.ctx === "string" && q.ctx.trim()) base.ctx = q.ctx.trim().slice(0, 3000);
+  }
   const pts = Number(q.pts); if (pts > 0 && pts <= 10) base.pts = pts;
   if (q.type === "tf") {
     if (!Array.isArray(q.items) || q.items.length !== 4 || !Array.isArray(q.tfans) || q.tfans.length !== 4) return null;
@@ -429,6 +434,7 @@ function cleanOfficialExam(x) {
     id: x.id, official: true, subject: x.subject.trim().slice(0, 40), type: "Đề chính thống",
     title: x.title.trim().slice(0, 200), minutes: Math.min(300, Math.max(1, Math.floor(Number(x.minutes)) || 50)),
     source: String(x.source || "").trim().slice(0, 120), year: year >= 2000 && year <= 2100 ? year : 0,
+    partNotes: ["mcq", "tf", "short"].reduce((o, k) => { const t = x.partNotes && x.partNotes[k]; if (typeof t === "string" && t.trim()) o[k] = t.trim().slice(0, 300); return o; }, {}),
     sourceUrl: /^https:\/\//.test(String(x.sourceUrl || "")) ? String(x.sourceUrl).slice(0, 300) : "",
     checkedBy: String(x.checkedBy || "").trim().slice(0, 80), checkedAt: String(x.checkedAt || "").slice(0, 40),
     questions: qs
