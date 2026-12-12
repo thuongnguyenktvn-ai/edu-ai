@@ -4,10 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ngân hàng đề THPT</title>
+<meta name="color-scheme" content="light dark">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("eduai_theme"), f = localStorage.getItem("eduai_fs");
+    if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+    document.documentElement.setAttribute("data-fs", f === "2" || f === "3" ? f : "1");
+  } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+})();
+</script>
 <style>
 :root{
   --bg:#eef4ff;--card:#fff;--ink:#1f2a5c;--muted:#5b6682;--line:#d9e4fa;
   --brand:#3563e0;--brand-d:#2a4fb8;--brand-l:#dbe8fd;--navy:#1f2a5c;
+  --hero1:#f3f8ff;--hero2:#e6f0ff;--hover:#fafcff;--onbrand:#fff;
   --ok:#13795b;--okbg:#e4f5ee;--bad:#b42318;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d6;
 }
 *{box-sizing:border-box}
@@ -16,31 +28,31 @@ header{background:var(--card);border-bottom:1px solid var(--line);position:stick
 .head{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .brand{font-weight:800;color:var(--navy);font-size:20px;margin-right:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
 .pill{font-size:12px;font-weight:600;color:var(--navy);background:var(--brand-l);padding:3px 10px;border-radius:999px}
-.hero{background:linear-gradient(180deg,#f3f8ff,#e6f0ff);border:1px solid var(--line);border-radius:24px;padding:28px 22px;margin-bottom:18px}
+.hero{background:linear-gradient(180deg,var(--hero1),var(--hero2));border:1px solid var(--line);border-radius:24px;padding:28px 22px;margin-bottom:18px}
 .hero h1{font-size:34px;font-weight:800;color:var(--navy);margin:6px 0 8px;line-height:1.15}
 .hero p{font-size:17px;color:var(--muted);margin:0 0 18px}
 .hero .btn.big{width:100%;padding:16px;font-size:18px;border-radius:16px;letter-spacing:.5px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;font:inherit;cursor:pointer;color:var(--navy)}
-.tile:hover{border-color:var(--brand);background:#fafcff}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;font:inherit;cursor:pointer;color:var(--navy)}
+.tile:hover{border-color:var(--brand);background:var(--hover)}
 .tile b{display:block;font-size:19px;margin-bottom:4px}
 .tile span{color:var(--muted);font-size:15px}
 .sect{font-size:18px;font-weight:700;color:var(--navy);margin:22px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--navy);padding:10px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
 .chip:hover{background:var(--brand-l);border-color:var(--brand)}
-.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chip.on{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.step .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-bottom:6px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.step .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--onbrand);font-weight:700;align-items:center;justify-content:center;margin-bottom:6px}
 .step b{display:block;color:var(--navy)}
 .step span{color:var(--muted);font-size:14px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
-.stat{flex:1 1 90px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.stat{flex:1 1 90px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
 .stat b{display:block;font-size:26px;color:var(--brand)}
 .stat span{color:var(--muted);font-size:14px}
 .fld{display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--navy);font-size:14px;margin-bottom:12px}
-.fld input,.fld select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:#fff;color:var(--ink);min-width:0}
+.fld input,.fld select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:var(--card);color:var(--ink);min-width:0}
 .mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -54,7 +66,7 @@ main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.filters input,.filters select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;min-width:0}
+.filters input,.filters select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);min-width:0}
 .filters input{flex:1 1 200px}
 .count{color:var(--muted);font-size:14px;margin:6px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
@@ -65,9 +77,9 @@ h1{font-size:22px;margin:0 0 4px}
 .badge.ok{background:var(--okbg);color:var(--ok)}
 .badge.draft{background:var(--warnbg);color:var(--warn)}
 .meta{color:var(--muted);font-size:14px}
-.btn{border:0;background:var(--brand);color:#fff;padding:10px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn{border:0;background:var(--brand);color:var(--onbrand);min-height:44px;padding:10px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
 .btn:hover{background:var(--brand-d)}
-.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn.ghost{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
 .btn.ghost:hover{background:var(--brand-l)}
 .card .btn{margin-top:auto}
 .empty{padding:32px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px}
@@ -117,6 +129,102 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 .hrow .sc{font-weight:800;color:var(--brand);font-size:18px;min-width:48px;text-align:right}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .badge.done{background:var(--brand-l);color:var(--brand)}
+
+html[data-theme="dark"]{
+  --bg:#0e1430;--card:#172044;--ink:#e9edff;--muted:#a6afd0;--line:#2b376b;
+  --brand:#8aa8ff;--brand-d:#a3bbff;--brand-l:#243371;--navy:#e9edff;--onbrand:#0b1230;
+  --ok:#5fd8a8;--okbg:#123a2d;--bad:#ff9189;--badbg:#431f1f;--warn:#ffd27a;--warnbg:#3b2f10;
+  --hero1:#18224d;--hero2:#121a3d;--hover:#1d2858;
+  color-scheme:dark;
+}
+html[data-theme="dark"] .qimg{background:#fff}
+html[data-theme="dark"] .qimg{filter:none}
+.tools{display:flex;gap:6px;align-items:center}
+.tools button{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:10px;min-width:44px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+.tools button:hover{background:var(--brand-l)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.opt{min-height:48px}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-l)}
+.opt input[type=radio],.tfrow input[type=radio]{width:20px;height:20px;accent-color:var(--brand)}
+.tfrow label{display:inline-flex;gap:6px;align-items:center;min-height:44px}
+html[data-fs="2"] main{zoom:1.15}
+html[data-fs="3"] main{zoom:1.3}
+@media(max-width:600px){
+  .head{padding:8px 12px}
+  nav{flex-wrap:nowrap;overflow-x:auto;width:100%;order:3;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{white-space:nowrap;min-height:44px}
+  main{padding:16px 12px 60px}
+  header{position:static}
+  .bar{top:0}
+  .tfrow{flex-direction:column;gap:2px}
+  .tfrow .tfc{gap:20px}
+}
+
+/* ===== Giao diện v2: màu theo môn, trang chủ, thẻ đề, trang AI ===== */
+:root{--c-toan:#3563e0;--c-ly:#7a4fd6;--c-hoa:#0f8f8a;--c-sinh:#2f8f3a;--c-anh:#c26a12;--sc:var(--brand)}
+html[data-theme="dark"]{--c-toan:#8aa8ff;--c-ly:#b79cff;--c-hoa:#5fd9d2;--c-sinh:#7fdc8a;--c-anh:#ffb868}
+[data-sub="Toán"]{--sc:var(--c-toan)}[data-sub="Vật lí"]{--sc:var(--c-ly)}[data-sub="Hóa học"]{--sc:var(--c-hoa)}
+[data-sub="Sinh học"]{--sc:var(--c-sinh)}[data-sub="Tiếng Anh"]{--sc:var(--c-anh)}
+.sdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sc);flex:none}
+.hero2{border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,var(--hero1),var(--hero2));padding:26px 22px 22px;margin-bottom:22px}
+.hero2 h1{font-size:34px;line-height:1.15;font-weight:800;color:var(--navy);margin:0 0 10px;max-width:16em}
+.hero2 .lead{font-size:17px;color:var(--muted);margin:0 0 18px;max-width:34em}
+.hero2 .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero2 .cta .btn{padding:14px 22px;font-size:17px;border-radius:14px}
+.hero2 .cta .btn.ghost{background:transparent}
+.hero2 .tally{margin:16px 0 0;color:var(--muted);font-size:14px}
+.hero2 .tally b{color:var(--navy)}
+.sect2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.sect2 h2{font-size:19px;margin:0;color:var(--navy)}
+.sect2 a,.sect2 button{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:6px 0}
+.offl{display:grid;gap:10px}
+.offr{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:14px;padding:12px 14px}
+.offr .tx{flex:1;min-width:0}
+.offr .tx b{display:block;color:var(--navy);font-size:16px;line-height:1.3}
+.offr .tx span{color:var(--muted);font-size:13.5px}
+.offr .btn{min-height:44px;white-space:nowrap}
+.subg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.subt{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;background:var(--card);color:var(--navy);border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:64px}
+.subt:hover{background:var(--hover);border-color:var(--sc)}
+.subt b{font-size:17px}.subt span{color:var(--muted);font-size:13.5px}
+.cont{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--brand-l);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.cont .tx{flex:1;min-width:180px;color:var(--navy)}
+.cont .tx span{display:block;color:var(--muted);font-size:13.5px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:f}
+.flow div{position:relative;padding:12px 14px 12px 46px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.flow div::before{counter-increment:f;content:counter(f);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--onbrand);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.flow b{display:block;color:var(--navy)}.flow span{color:var(--muted);font-size:14px}
+/* thẻ đề */
+.card{border-left:5px solid var(--sc);gap:9px}
+.card h3{font-size:16.5px;line-height:1.35}
+.card .tag.sub{background:transparent;color:var(--sc);border:1px solid var(--sc)}
+.card .tag.tp{background:var(--brand-l);color:var(--navy)}
+.card.off{background:linear-gradient(180deg,var(--hero1),var(--card) 55%);border-color:var(--sc);border-left-width:7px}
+.card .meta{display:flex;gap:6px 12px;flex-wrap:wrap}
+.card .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.card .btns .btn{margin-top:0;padding:10px 8px}
+.card .btns .btn.full{grid-column:1/-1}
+.card .btn.start{background:var(--sc);color:var(--onbrand)}
+html:not([data-theme="dark"]) .card .btn.start{color:#fff}
+.card .btn.start:hover{filter:brightness(.92);background:var(--sc)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+/* trang AI */
+.aiw{display:grid;gap:12px}
+@media(min-width:760px){.aiw{grid-template-columns:1.6fr 1fr;align-items:start}}
+.mx .fld{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--lc,var(--brand));border-radius:12px;padding:10px 12px;margin:0}
+.mx .fld:nth-child(1){--lc:#2f8f3a}.mx .fld:nth-child(2){--lc:#3563e0}.mx .fld:nth-child(3){--lc:#c26a12}.mx .fld:nth-child(4){--lc:#b42318}
+.mx .fld input{font-size:18px;font-weight:700;text-align:center}
+.aitotal{font-weight:700;color:var(--navy);margin:12px 0 4px}
+.wait{display:flex;flex-direction:column;gap:8px}
+.wait .row{display:flex;align-items:center;gap:10px;color:var(--navy);font-weight:600}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--brand-l);border-top-color:var(--brand);animation:sp .9s linear infinite;flex:none}
+.pbar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:30%;background:var(--brand);border-radius:999px;animation:pb 1.6s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pb{0%{margin-left:-30%}100%{margin-left:100%}}
+@media(prefers-reduced-motion:reduce){.spin,.pbar i{animation:none}.pbar i{width:100%;opacity:.5}}
+@media(max-width:600px){.hero2{padding:20px 16px 18px}.hero2 h1{font-size:28px}.offr{flex-wrap:wrap}.offr .btn{width:100%}}
 @media print{
   @page{size:A4;margin:14mm}
   body{background:#fff;color:#000;font-size:12pt;line-height:1.45}
@@ -149,6 +257,10 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <button data-nav="stats">Tiến bộ</button>
       <button data-nav="review">Kiểm duyệt</button>
     </nav>
+    <div class="tools">
+      <button data-ui="font" id="ui-font" aria-label="Đổi cỡ chữ" title="Đổi cỡ chữ">Aa</button>
+      <button data-ui="theme" id="ui-theme" aria-label="Chuyển giao diện sáng hoặc tối" title="Chuyển giao diện sáng hoặc tối">🌙</button>
+    </div>
   </div>
 </header>
 <main id="app"></main>
@@ -426,15 +538,17 @@ function drawCards() {
   document.getElementById("count").textContent = list.length + " đề";
   document.getElementById("cards").innerHTML = list.length ? list.map(e => {
     const h = hs[e.id];
-    return '<div class="card">' +
-      '<div><span class="tag">' + esc(e.subject) + '</span> <span class="tag">' + esc(e.type) + '</span></div>' +
+    return '<div class="card' + (e.official ? ' off' : '') + '" data-sub="' + esc(e.subject) + '">' +
+      '<div><span class="tag sub">' + esc(e.subject) + '</span> <span class="tag tp">' + esc(e.type) + '</span></div>' +
       '<h3>' + esc(e.title) + '</h3>' +
-      '<div class="meta">' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12' + (e.official && e.source ? ' · ' + esc(e.source) + (e.year ? ' ' + e.year : '') : '') + '</div>' +
+      '<div class="meta"><span>' + e.questions.length + ' câu</span><span>' + e.minutes + ' phút</span><span>Lớp 12</span>' + (e.official && e.source ? '<span>' + esc(e.source) + (e.year ? ' ' + e.year : '') + '</span>' : '') + '</div>' +
       '<div>' + (e.official ? (e.checkedBy ? '<span class="badge ok">★ Đề chính thống · đã đối chiếu</span>' : '<span class="badge draft">Đề chính thống · đang đối chiếu</span>') : e.verified ? '<span class="badge ok">✓ Đã kiểm duyệt</span>' : e.ai ? '<span class="badge draft">🤖 AI tạo · chưa kiểm duyệt</span>' : '<span class="badge draft">Đề mẫu · chờ kiểm duyệt</span>') +
         (h ? ' <span class="badge done">Đã làm ' + h.n + ' lần · cao nhất ' + h.best + '</span>' : '') + '</div>' +
-      '<button class="btn" data-start="' + esc(e.id) + '">' + (h ? 'Làm lại' : 'Làm bài') + '</button>' +
-      '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề / Lưu PDF</button>' +
+      '<div class="btns">' +
+      '<button class="btn start full" data-start="' + esc(e.id) + '">' + (h ? 'Làm lại' : 'Làm bài') + '</button>' +
+      '<button class="btn ghost' + (e.ai ? '' : ' full') + '" data-print="' + esc(e.id) + '" data-pmode="full">In đề / Lưu PDF</button>' +
       (e.ai ? '<button class="btn ghost" data-del="' + esc(e.id) + '">Xóa đề</button>' : '') +
+      '</div>' +
     '</div>';
   }).join("") : '<div class="empty" style="grid-column:1/-1">Không tìm thấy đề phù hợp. Thử đổi bộ lọc nhé.</div>';
 }
@@ -646,29 +760,26 @@ function showHome() {
   stopTimer(); state.exam = null; state.done = false; setNav("home");
   const subjects = [...new Set(EXAMS.map(e => e.subject))];
   const nq = EXAMS.reduce((s, e) => s + e.questions.length, 0);
+  const hs = histStats(), hist = loadHist(), last = hist.length ? hist[hist.length - 1] : null;
+  const offs = EXAMS.filter(e => e.official).sort((a, b) => (b.year || 0) - (a.year || 0));
+  const lastEx = last && EXAMS.find(e => e.id === last.id);
   app.innerHTML =
-    '<div class="hero">' +
-      '<h1>Học thông minh hơn</h1>' +
-      '<p>Khám phá kho đề thi và luyện tập cùng AI.</p>' +
-      '<button class="btn big" data-nav="list">BẮT ĐẦU HỌC</button>' +
-      '<div class="tiles">' +
-        '<button class="tile" data-nav="list"><b>Kho đề thi</b><span>Đề thi kiểm duyệt</span></button>' +
-        '<button class="tile" data-nav="ai"><b>Trợ lý AI</b><span>Tạo đề theo ma trận</span></button>' +
-      '</div>' +
+    '<div class="hero2">' +
+      '<h1>Luyện đề THPT, rồi nhờ AI ra đề cho phần còn yếu</h1>' +
+      '<p class="lead">Làm đề chính thống của Bộ GD&amp;ĐT, tạo đề mới theo ma trận bằng Trợ lý AI, và xem điểm của mình tiến bộ qua từng lần làm.</p>' +
+      '<div class="cta"><button class="btn" data-nav="list">Vào kho đề thi</button><button class="btn ghost" data-nav="ai">Tạo đề bằng AI</button></div>' +
+      '<p class="tally"><b>' + EXAMS.length + '</b> đề · <b>' + subjects.length + '</b> môn · <b>' + nq + '</b> câu hỏi</p>' +
     '</div>' +
-    '<div class="sect">Chọn nhanh theo môn</div>' +
-    '<div class="chips">' + subjects.map(s => '<button class="chip" data-subj="' + esc(s) + '">' + esc(s) + '</button>').join("") + '</div>' +
-    '<div class="sect">Cách hoạt động</div>' +
-    '<div class="steps">' +
-      '<div class="step"><span class="n">1</span><b>Chọn đề</b><span>Lọc theo môn, dạng đề và mức độ.</span></div>' +
-      '<div class="step"><span class="n">2</span><b>Làm bài</b><span>Có đồng hồ, chấm điểm và lời giải chi tiết.</span></div>' +
-      '<div class="step"><span class="n">3</span><b>Nhờ Trợ lý AI</b><span>Tạo đề mới theo ma trận để ôn đúng phần còn yếu.</span></div>' +
-    '</div>' +
-    '<div class="sect">Kho đề hiện có</div>' +
-    '<div class="stats">' +
-      '<div class="stat"><b>' + EXAMS.length + '</b><span>đề</span></div>' +
-      '<div class="stat"><b>' + subjects.length + '</b><span>môn</span></div>' +
-      '<div class="stat"><b>' + nq + '</b><span>câu hỏi</span></div>' +
+    (lastEx ? '<div class="cont"><div class="tx"><b>' + esc(lastEx.title) + '</b><span>Lần gần nhất: ' + last.score + ' điểm</span></div><button class="btn" data-start="' + esc(lastEx.id) + '">Làm lại</button></div>' : '') +
+    (offs.length ? '<div class="sect2"><h2>Đề chính thống</h2><button data-nav="list" data-quick-go="official">Xem tất cả</button></div>' +
+      '<div class="offl">' + offs.slice(0, 3).map(e => '<div class="offr" data-sub="' + esc(e.subject) + '"><div class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.subject) + ' · ' + e.questions.length + ' câu · ' + e.minutes + ' phút' + (hs[e.id] ? ' · cao nhất ' + hs[e.id].best : '') + '</span></div><button class="btn" data-start="' + esc(e.id) + '">' + (hs[e.id] ? 'Làm lại' : 'Làm bài') + '</button></div>').join("") + '</div>' : '') +
+    '<div class="sect2"><h2>Chọn theo môn</h2></div>' +
+    '<div class="subg">' + subjects.map(s => '<button class="subt" data-sub="' + esc(s) + '" data-subj="' + esc(s) + '"><b>' + esc(s) + '</b><span>' + EXAMS.filter(e => e.subject === s).length + ' đề</span></button>').join("") + '</div>' +
+    '<div class="sect2"><h2>Cách dùng</h2></div>' +
+    '<div class="flow">' +
+      '<div><b>Chọn đề</b><span>Lọc theo môn, dạng đề, năm.</span></div>' +
+      '<div><b>Làm bài</b><span>Có đồng hồ, chấm điểm và lời giải.</span></div>' +
+      '<div><b>Ôn phần yếu</b><span>Trợ lý AI tạo đề mới theo ma trận.</span></div>' +
     '</div>';
 }
 
@@ -697,24 +808,25 @@ function showAI() {
   const def = [4, 3, 2, 1];
   app.innerHTML =
     '<h1>Trợ lý AI tạo đề</h1>' +
-    '<p class="sub">Dành cho cả học sinh và giáo viên. Chọn môn, nhập ma trận, AI sẽ tạo đề kèm đáp án và lời giải.</p>' +
-    '<div class="panel">' +
+    '<p class="sub">Chọn môn và số câu theo từng mức độ. AI tạo đề kèm đáp án và lời giải trong khoảng 10 đến 40 giây.</p>' +
+    '<div class="aiw"><div class="panel">' +
       '<label class="fld">Môn<select id="ai-subj">' + AI_SUBJECTS.map(s => '<option>' + esc(s) + '</option>').join("") + '</select></label>' +
       '<label class="fld">Nội dung muốn ôn (không bắt buộc)<input id="ai-topic" maxlength="100" placeholder="' + esc(TOPIC_HINTS[AI_SUBJECTS[0]]) + '"></label>' +
-      '<div class="sect" style="margin-top:4px">Ma trận: số câu theo mức độ</div>' +
+      '<div class="sect" style="margin-top:4px">Số câu theo mức độ</div>' +
       '<div class="presets">' +
         '<button class="chip" data-preset="4,3,2,1">Mẫu 10 câu (4-3-2-1)</button>' +
         '<button class="chip" data-preset="8,6,4,2">Mẫu 20 câu (8-6-4-2)</button>' +
       '</div>' +
       '<div class="mx">' + LEVELS.map((l, i) => '<label class="fld">' + l + '<input type="number" min="0" max="10" value="' + def[i] + '" data-mx="' + i + '"></label>').join("") + '</div>' +
-      '<div class="meta" id="ai-total"></div>' +
+      '<div class="aitotal" id="ai-total"></div>' +
       '<div class="actions"><button class="btn" id="ai-go" data-aigo="1">Tạo đề</button></div>' +
-      '<div class="meta" id="ai-msg" role="status" style="margin-top:10px"></div>' +
+      '<div class="meta" id="ai-msg" role="status" style="margin-top:12px"></div>' +
     '</div>' +
-    '<div class="panel" style="margin-top:12px"><b>Lưu ý</b><ul>' +
+    '<div class="panel"><b>Lưu ý</b><ul>' +
       '<li>Đề do AI tạo là bản nháp và có thể sai. Hãy đối chiếu đáp án hoặc nhờ giáo viên kiểm tra.</li>' +
-      '<li>Đề tạo xong được lưu trong trình duyệt của bạn, xem lại ở mục Kho đề thi.</li>' +
-    '</ul></div>';
+      '<li>Đề tạo xong được lưu trong trình duyệt của bạn, xem lại ở Kho đề thi.</li>' +
+      '<li>Muốn đề nhanh hơn, hãy tạo 5 câu.</li>' +
+    '</ul></div></div>';
   updateTotal();
 }
 const CODE_KEY = "eduai_code";
@@ -737,7 +849,7 @@ async function generate(retry, opts) {
   const t0 = Date.now(); let tick = null;
   const showWait = () => {
     const s = Math.round((Date.now() - t0) / 1000);
-    msg.textContent = "AI đang tạo đề, đã chờ " + s + " giây..." + (s >= 40 ? " AI đang bận hơn bình thường, hãy đợi thêm (hoặc thử lại với 5 câu cho nhanh)." : " Thường mất khoảng 10 đến 40 giây.");
+    msg.innerHTML = '<div class="wait"><div class="row"><span class="spin"></span>AI đang tạo đề, đã chờ ' + s + ' giây</div><div class="pbar"><i></i></div><div>' + (s >= 40 ? 'AI đang bận hơn bình thường. Hãy đợi thêm hoặc thử lại với 5 câu.' : 'Thường mất khoảng 10 đến 40 giây.') + '</div></div>';
   };
   showWait(); tick = setInterval(showWait, 1000);
   const ctl = new AbortController(); const abortTimer = setTimeout(() => ctl.abort(), 130000);
@@ -985,7 +1097,7 @@ async function loadShared() {
   });
   if (!added) return;
   if (document.getElementById("cards")) showList();
-  else if (document.querySelector(".hero")) showHome();
+  else if (document.querySelector(".hero, .hero2")) showHome();
 }
 
 // ====== SỰ KIỆN ======
@@ -995,7 +1107,7 @@ document.addEventListener("click", ev => {
     if (!leaveOk()) return;
     const n = t.dataset.nav;
     if (n === "home") showHome();
-    else if (n === "list") { state.q = ""; state.subject = ""; state.type = ""; state.year = ""; state.status = ""; showList(); }
+    else if (n === "list") { state.q = ""; state.subject = ""; state.type = t.dataset.quickGo ? "Đề chính thống" : ""; state.year = ""; state.status = ""; showList(); }
     else if (n === "ai") showAI();
     else if (n === "stats") showStats();
     else if (n === "review") showReview();
@@ -1003,6 +1115,16 @@ document.addEventListener("click", ev => {
     state.q = ""; state.type = ""; state.year = ""; state.status = ""; state.subject = t.dataset.subj; showList();
   } else if (t.dataset.rv) {
     reviewAction(t);
+  } else if (t.dataset.ui) {
+    const root = document.documentElement;
+    if (t.dataset.ui === "theme") {
+      const nx = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", nx); lsSet("eduai_theme", nx);
+    } else {
+      const cur = root.getAttribute("data-fs") || "1", nx = cur === "1" ? "2" : cur === "2" ? "3" : "1";
+      root.setAttribute("data-fs", nx); lsSet("eduai_fs", nx);
+    }
+    syncUi();
   } else if (t.dataset.quick !== undefined) {
     state.type = t.dataset.quick; const ft = document.getElementById("ft"); if (ft) ft.value = state.type; drawCards();
   } else if (t.dataset.hist === "clear") {
@@ -1047,6 +1169,12 @@ document.addEventListener("input", ev => {
   else if (ev.target.dataset.short !== undefined && state.exam && !state.done) { state.answers[+ev.target.dataset.short] = ev.target.value; updateBar(); }
 });
 
+function syncUi() {
+  const root = document.documentElement, th = document.getElementById("ui-theme"), fs = document.getElementById("ui-font");
+  if (th) th.textContent = root.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
+  if (fs) fs.title = "Cỡ chữ: " + ({ "1": "vừa", "2": "lớn", "3": "rất lớn" }[root.getAttribute("data-fs") || "1"]) + " (bấm để đổi)";
+}
+syncUi();
 showHome();
 loadShared();
 </script>
