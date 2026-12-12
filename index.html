@@ -29,6 +29,7 @@ header{background:var(--card);border-bottom:1px solid var(--line);position:stick
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
 .chip:hover{background:var(--brand-l);border-color:var(--brand)}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .step .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-bottom:6px}
@@ -106,6 +107,16 @@ h1{font-size:22px;margin:0 0 4px}
 code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:13px}
 footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
 #print-area{display:none}
+.chart{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke:var(--brand);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--brand)}
+.chart text{fill:var(--muted);font-size:11px}
+.hrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .sc{font-weight:800;color:var(--brand);font-size:18px;min-width:48px;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.badge.done{background:var(--brand-l);color:var(--brand)}
 @media print{
   @page{size:A4;margin:14mm}
   body{background:#fff;color:#000;font-size:12pt;line-height:1.45}
@@ -135,6 +146,7 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <button data-nav="home">Trang chủ</button>
       <button data-nav="list">Kho đề thi</button>
       <button data-nav="ai">Trợ lý AI</button>
+      <button data-nav="stats">Tiến bộ</button>
       <button data-nav="review">Kiểm duyệt</button>
     </nav>
   </div>
@@ -251,7 +263,7 @@ loadSaved();
 
 // ====== TIỆN ÍCH ======
 const app = document.getElementById("app");
-const state = { q: "", subject: "", type: "", exam: null, answers: [], left: 0, timer: null, done: false };
+const state = { q: "", subject: "", type: "", year: "", status: "", exam: null, answers: [], left: 0, timer: null, done: false };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEVELS = ["Nhận biết", "Thông hiểu", "Vận dụng", "Vận dụng cao"];
 // ---- Ba dạng câu: mcq (4 phương án), tf (4 ý đúng/sai), short (trả lời ngắn) ----
@@ -358,39 +370,128 @@ function printExam(id, mode) {
 }
 
 // ====== TRANG DANH SÁCH ======
+// ====== LỊCH SỬ LÀM BÀI (lưu trong trình duyệt của người dùng) ======
+const HIST_KEY = "eduai_history_v1";
+function loadHist() { try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (err) { return []; } }
+function saveHist(h) { try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-200))); } catch (err) {} }
+function recordAttempt(e, score, right, byLv, secs) {
+  const h = loadHist();
+  h.push({ t: new Date().toISOString(), id: e.id, title: e.title, subject: e.subject, official: !!e.official, score: score, right: right, total: e.questions.length, secs: secs, lv: byLv });
+  saveHist(h);
+}
+function histStats() {
+  const m = {};
+  loadHist().forEach(x => { const r = m[x.id] || (m[x.id] = { n: 0, best: 0 }); r.n++; r.best = Math.max(r.best, x.score); });
+  return m;
+}
+const examRank = e => e.official ? 0 : e.verified ? 1 : (!e.ai ? 2 : 3);
+
+// ====== TRANG DANH SÁCH ======
 function showList() {
   stopTimer(); state.exam = null; state.done = false; setNav("list");
   const subjects = [...new Set(EXAMS.map(e => e.subject))];
   const types = [...new Set(EXAMS.map(e => e.type))];
+  const years = [...new Set(EXAMS.filter(e => e.year).map(e => e.year))].sort((a, b) => b - a);
+  const opt = (v, cur, label) => '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? " selected" : "") + '>' + esc(label || v) + '</option>';
   app.innerHTML =
     '<h1>Ngân hàng đề lớp 12</h1>' +
     '<p class="sub">Chọn môn và dạng đề, làm bài online và xem lời giải ngay.</p>' +
+    '<div class="seg" id="quick">' +
+      '<button class="chip" data-quick="">Tất cả</button>' +
+      '<button class="chip" data-quick="Đề chính thống">★ Đề chính thống</button>' +
+      '<button class="chip" data-quick="Đề đã kiểm duyệt">✓ Đã kiểm duyệt</button>' +
+      '<button class="chip" data-quick="Đề AI tạo">🤖 Đề AI tạo</button>' +
+    '</div>' +
     '<div class="filters">' +
-      '<input id="fq" type="search" placeholder="Tìm đề theo tên, môn..." value="' + esc(state.q) + '">' +
-      '<select id="fs"><option value="">Tất cả môn</option>' + subjects.map(s => '<option' + (state.subject === s ? " selected" : "") + '>' + esc(s) + '</option>').join("") + '</select>' +
-      '<select id="ft"><option value="">Tất cả dạng đề</option>' + types.map(t => '<option' + (state.type === t ? " selected" : "") + '>' + esc(t) + '</option>').join("") + '</select>' +
+      '<input id="fq" type="search" placeholder="Tìm đề theo tên, môn, năm..." value="' + esc(state.q) + '">' +
+      '<select id="fs"><option value="">Tất cả môn</option>' + subjects.map(s => opt(s, state.subject)).join("") + '</select>' +
+      '<select id="ft"><option value="">Tất cả dạng đề</option>' + types.map(t => opt(t, state.type)).join("") + '</select>' +
+      (years.length ? '<select id="fy"><option value="">Mọi năm</option>' + years.map(y => opt(y, state.year, "Năm " + y)).join("") + '</select>' : '') +
+      '<select id="fst">' + opt("", state.status, "Đã làm và chưa làm") + opt("new", state.status, "Chưa làm") + opt("done", state.status, "Đã làm") + '</select>' +
     '</div>' +
     '<div class="count" id="count"></div>' +
     '<div class="grid" id="cards"></div>';
   drawCards();
 }
 function drawCards() {
-  const q = state.q.trim().toLowerCase();
+  const q = state.q.trim().toLowerCase(), hs = histStats();
   const list = EXAMS.filter(e =>
     (!state.subject || e.subject === state.subject) &&
     (!state.type || e.type === state.type) &&
-    (!q || (e.title + " " + e.subject + " " + e.type + " " + (e.year || "") + " " + (e.source || "")).toLowerCase().includes(q)));
+    (!state.year || String(e.year) === String(state.year)) &&
+    (!state.status || (state.status === "done") === !!hs[e.id]) &&
+    (!q || (e.title + " " + e.subject + " " + e.type + " " + (e.year || "") + " " + (e.source || "")).toLowerCase().includes(q)))
+    .map((e, i) => ({ e, i })).sort((a, b) => examRank(a.e) - examRank(b.e) || (b.e.year || 0) - (a.e.year || 0) || a.i - b.i).map(x => x.e);
+  document.querySelectorAll("#quick [data-quick]").forEach(b => b.classList.toggle("on", b.dataset.quick === state.type));
   document.getElementById("count").textContent = list.length + " đề";
-  document.getElementById("cards").innerHTML = list.length ? list.map(e =>
-    '<div class="card">' +
+  document.getElementById("cards").innerHTML = list.length ? list.map(e => {
+    const h = hs[e.id];
+    return '<div class="card">' +
       '<div><span class="tag">' + esc(e.subject) + '</span> <span class="tag">' + esc(e.type) + '</span></div>' +
       '<h3>' + esc(e.title) + '</h3>' +
       '<div class="meta">' + e.questions.length + ' câu · ' + e.minutes + ' phút · Lớp 12' + (e.official && e.source ? ' · ' + esc(e.source) + (e.year ? ' ' + e.year : '') : '') + '</div>' +
-      '<div>' + (e.official ? (e.checkedBy ? '<span class="badge ok">★ Đề chính thống · đã đối chiếu</span>' : '<span class="badge draft">Đề chính thống · đang đối chiếu</span>') : e.verified ? '<span class="badge ok">✓ Đã kiểm duyệt</span>' : e.ai ? '<span class="badge draft">🤖 AI tạo · chưa kiểm duyệt</span>' : '<span class="badge draft">Đề mẫu · chờ kiểm duyệt</span>') + '</div>' +
-      '<button class="btn" data-start="' + esc(e.id) + '">Làm bài</button>' +
+      '<div>' + (e.official ? (e.checkedBy ? '<span class="badge ok">★ Đề chính thống · đã đối chiếu</span>' : '<span class="badge draft">Đề chính thống · đang đối chiếu</span>') : e.verified ? '<span class="badge ok">✓ Đã kiểm duyệt</span>' : e.ai ? '<span class="badge draft">🤖 AI tạo · chưa kiểm duyệt</span>' : '<span class="badge draft">Đề mẫu · chờ kiểm duyệt</span>') +
+        (h ? ' <span class="badge done">Đã làm ' + h.n + ' lần · cao nhất ' + h.best + '</span>' : '') + '</div>' +
+      '<button class="btn" data-start="' + esc(e.id) + '">' + (h ? 'Làm lại' : 'Làm bài') + '</button>' +
       '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề / Lưu PDF</button>' +
       (e.ai ? '<button class="btn ghost" data-del="' + esc(e.id) + '">Xóa đề</button>' : '') +
-    '</div>').join("") : '<div class="empty" style="grid-column:1/-1">Không tìm thấy đề phù hợp. Thử đổi bộ lọc nhé.</div>';
+    '</div>';
+  }).join("") : '<div class="empty" style="grid-column:1/-1">Không tìm thấy đề phù hợp. Thử đổi bộ lọc nhé.</div>';
+}
+
+// ====== TRANG TIẾN BỘ (thống kê từ lịch sử làm bài) ======
+function chartSvg(scores) {
+  const W = 560, H = 190, L = 30, R = 10, T = 10, B = 24, n = scores.length;
+  const x = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)), y = v => T + (H - T - B) * (1 - v / 10);
+  let g = "";
+  [0, 5, 10].forEach(v => { g += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="4" y="' + (y(v) + 4) + '">' + v + '</text>'; });
+  const pts = scores.map((v, i) => x(i) + "," + y(v)).join(" ");
+  const dots = scores.map((v, i) => '<circle class="dot" cx="' + x(i) + '" cy="' + y(v) + '" r="3.5"><title>Lần ' + (i + 1) + ': ' + v + ' điểm</title></circle>').join("");
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Biểu đồ điểm các lần làm bài gần đây">' + g + (n > 1 ? '<polyline class="ln" points="' + pts + '"/>' : '') + dots +
+    '<text x="' + L + '" y="' + (H - 6) + '">cũ</text><text x="' + (W - R - 18) + '" y="' + (H - 6) + '">mới</text></svg>';
+}
+function showStats() {
+  stopTimer(); state.exam = null; state.done = false; setNav("stats");
+  const h = loadHist();
+  if (!h.length) {
+    app.innerHTML = '<h1>Tiến bộ của bạn</h1><div class="empty">Bạn chưa làm đề nào. Làm một đề ở Kho đề thi, kết quả sẽ hiện ở đây để bạn theo dõi tiến bộ.<div class="actions" style="justify-content:center"><button class="btn" data-nav="list">Vào Kho đề thi</button></div></div>' +
+      '<p class="meta" style="margin-top:12px">Lịch sử chỉ được lưu trong trình duyệt này, không gửi lên máy chủ.</p>';
+    return;
+  }
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 100) / 100 : 0;
+  const scores = h.map(x => x.score), recent = h.slice(-20).map(x => x.score);
+  const bySub = {}, lv = {};
+  h.forEach(x => {
+    (bySub[x.subject] = bySub[x.subject] || []).push(x.score);
+    Object.keys(x.lv || {}).forEach(k => { const v = lv[k] || (lv[k] = [0, 0]); v[0] += x.lv[k][0]; v[1] += x.lv[k][1]; });
+  });
+  const lvRows = LEVELS.filter(l => lv[l]).map(l => ({ l, r: lv[l][0], t: lv[l][1], p: Math.round(lv[l][0] / lv[l][1] * 100) }));
+  const weakest = lvRows.length > 1 ? lvRows.slice().sort((a, b) => a.p - b.p)[0] : null;
+  const half = h.length >= 4 ? Math.floor(h.length / 2) : 0;
+  const trend = half ? Math.round((avg(scores.slice(half)) - avg(scores.slice(0, half))) * 100) / 100 : null;
+  app.innerHTML =
+    '<h1>Tiến bộ của bạn</h1>' +
+    '<p class="sub">Thống kê từ các lần làm bài trên trình duyệt này.</p>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + h.length + '</b><span>lần làm bài</span></div>' +
+      '<div class="stat"><b>' + avg(scores) + '</b><span>điểm trung bình</span></div>' +
+      '<div class="stat"><b>' + Math.max.apply(null, scores) + '</b><span>điểm cao nhất</span></div>' +
+      (trend !== null ? '<div class="stat"><b>' + (trend > 0 ? "+" : "") + trend + '</b><span>nửa sau so với nửa đầu</span></div>' : '') +
+    '</div>' +
+    '<div class="sect">Điểm các lần làm gần đây</div><div class="panel">' + chartSvg(recent) + '</div>' +
+    '<div class="sect">Theo môn</div><div class="panel">' + Object.keys(bySub).map(k =>
+      '<div class="lvrow"><span class="name" style="width:110px">' + esc(k) + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.round(avg(bySub[k]) * 10) + '%"></span></span><span>' + avg(bySub[k]) + ' (' + bySub[k].length + ' lần)</span></div>').join("") + '</div>' +
+    '<div class="sect">Theo mức độ câu hỏi</div><div class="panel">' + lvRows.map(r =>
+      '<div class="lvrow"><span class="name">' + r.l + '</span><span class="track"><span class="fill" style="display:block;width:' + r.p + '%"></span></span><span>' + r.p + '% (' + r.r + '/' + r.t + ')</span></div>').join("") +
+      (weakest && weakest.p < 100 ? '<div class="meta" style="margin-top:8px">Mức bạn làm đúng ít nhất: <b>' + weakest.l + '</b>. Hãy dùng nút "Ôn phần yếu bằng AI" sau khi làm xong một đề.</div>' : '') + '</div>' +
+    '<div class="sect">Các lần làm gần nhất</div><div class="panel">' + h.slice(-15).reverse().map(x => {
+      const d = new Date(x.t), ds = isNaN(d) ? "" : d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      const ex = EXAMS.some(e => e.id === x.id);
+      return '<div class="hrow"><div><b>' + esc(x.title) + '</b><div class="meta">' + esc(ds) + ' · đúng ' + x.right + '/' + x.total + ' câu' + (x.secs ? ' · ' + Math.max(1, Math.round(x.secs / 60)) + ' phút' : '') + '</div></div>' +
+        '<div style="display:flex;gap:10px;align-items:center"><span class="sc">' + x.score + '</span>' + (ex ? '<button class="btn ghost" data-start="' + esc(x.id) + '">Làm lại</button>' : '') + '</div></div>';
+    }).join("") + '</div>' +
+    '<div class="actions"><button class="btn ghost" data-hist="clear">Xóa lịch sử</button></div>' +
+    '<p class="meta" style="margin-top:12px">Lịch sử chỉ lưu trong trình duyệt này (xóa dữ liệu trình duyệt hoặc đổi máy sẽ mất).</p>';
 }
 
 // ====== TRANG LÀM BÀI ======
@@ -518,6 +619,8 @@ function showResult() {
     if (c === 1) { right++; byLv[q.lv].r++; }
   });
   const score = Number((earned / total * 10).toFixed(2));
+  const prev = loadHist().filter(x => x.id === e.id).pop();
+  recordAttempt(e, score, right, Object.keys(byLv).reduce((o, k) => { o[k] = [byLv[k].r, byLv[k].t]; return o; }, {}), Math.max(0, e.minutes * 60 - state.left));
   const lvHtml = LEVELS.filter(l => byLv[l]).map(l => {
     const v = byLv[l], pct = Math.round(v.r / v.t * 100);
     return '<div class="lvrow"><span class="name">' + l + '</span><span class="track"><span class="fill" style="display:block;width:' + pct + '%"></span></span><span>' + v.r + '/' + v.t + '</span></div>';
@@ -525,7 +628,7 @@ function showResult() {
   const weak = LEVELS.filter(l => byLv[l] && byLv[l].r < byLv[l].t);
   app.innerHTML =
     '<h1>Kết quả: ' + esc(e.title) + '</h1>' +
-    '<div class="score"><div class="big">' + score + '</div><div class="meta">điểm (thang 10) · đúng hoàn toàn ' + right + '/' + e.questions.length + ' câu</div>' +
+    '<div class="score"><div class="big">' + score + '</div><div class="meta">điểm (thang 10) · đúng hoàn toàn ' + right + '/' + e.questions.length + ' câu' + (prev ? ' · lần trước ' + prev.score + (score > prev.score ? ' (tăng ' + Number((score - prev.score).toFixed(2)) + ')' : score < prev.score ? ' (giảm ' + Number((prev.score - score).toFixed(2)) + ')' : ' (bằng)') : '') + '</div>' +
     '<div style="margin-top:12px"><b>Kết quả theo mức độ</b>' + lvHtml + '</div>' +
     '<div class="meta" style="margin-top:8px">' + (weak.length ? 'Cần ôn thêm ở mức: ' + weak.join(", ") + '.' : 'Tuyệt vời, bạn làm đúng hết!') + '</div>' +
     (e.official ? '<div class="meta" style="margin-top:8px">Điểm tính theo cách chấm của đề thi chính thức; điểm thật của kỳ thi phụ thuộc thang điểm do Bộ quy định.</div>' : '') + '</div>' +
@@ -892,13 +995,18 @@ document.addEventListener("click", ev => {
     if (!leaveOk()) return;
     const n = t.dataset.nav;
     if (n === "home") showHome();
-    else if (n === "list") { state.q = ""; state.subject = ""; state.type = ""; showList(); }
+    else if (n === "list") { state.q = ""; state.subject = ""; state.type = ""; state.year = ""; state.status = ""; showList(); }
     else if (n === "ai") showAI();
+    else if (n === "stats") showStats();
     else if (n === "review") showReview();
   } else if (t.dataset.subj !== undefined) {
-    state.q = ""; state.type = ""; state.subject = t.dataset.subj; showList();
+    state.q = ""; state.type = ""; state.year = ""; state.status = ""; state.subject = t.dataset.subj; showList();
   } else if (t.dataset.rv) {
     reviewAction(t);
+  } else if (t.dataset.quick !== undefined) {
+    state.type = t.dataset.quick; const ft = document.getElementById("ft"); if (ft) ft.value = state.type; drawCards();
+  } else if (t.dataset.hist === "clear") {
+    if (confirm("Xóa toàn bộ lịch sử làm bài trên trình duyệt này?")) { saveHist([]); showStats(); }
   } else if (t.dataset.print) {
     printExam(t.dataset.print, t.dataset.pmode || "full");
   } else if (t.dataset.weakgo) {
@@ -930,6 +1038,8 @@ document.addEventListener("change", ev => {
   else if (t.id === "wk-n") { updateWeakPlan(); }
   else if (t.id === "fs") { state.subject = t.value; drawCards(); }
   else if (t.id === "ft") { state.type = t.value; drawCards(); }
+  else if (t.id === "fy") { state.year = t.value; drawCards(); }
+  else if (t.id === "fst") { state.status = t.value; drawCards(); }
 });
 document.addEventListener("input", ev => {
   if (ev.target.id === "fq") { state.q = ev.target.value; drawCards(); }
