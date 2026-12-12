@@ -1,1 +1,309 @@
-{ "exams": [] }
+{
+ "exams": [
+  {
+   "id": "toan-2026-ma-0124",
+   "subject": "Toán",
+   "title": "Đề thi chính thức tốt nghiệp THPT 2026 – Toán – Mã đề 0124",
+   "minutes": 90,
+   "source": "Bộ GD&ĐT (đề thi chính thức; bản chụp đăng trên VietJack)",
+   "year": 2026,
+   "sourceUrl": "https://khoahoc.vietjack.com/chi-tiet-de-thi/8943/de-chinh-thuc-toan-nam-2026-tot-nghiep-thpt-ma-de-0124-co-dap-an",
+   "checkedBy": "",
+   "checkedAt": "",
+   "questions": [
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Cho các hàm số y = f(x) và y = g(x) có đạo hàm trên tập số thực ℝ thỏa mãn f′(x) = 2x và g′(x) = x². Đạo hàm của hàm số y = f(x) + g(x) là",
+     "opts": [
+      "2x + x².",
+      "4x.",
+      "2 + x².",
+      "2 + 2x."
+     ],
+     "ans": 0,
+     "exp": "(f + g)′ = f′ + g′ = 2x + x²."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Cho ∫f(x)dx = sin x + C. Phát biểu nào sau đây là đúng?",
+     "opts": [
+      "∫[2 + f(x)]dx = 2x − cos x + C.",
+      "∫[2 + f(x)]dx = 2x + sin x + C.",
+      "∫[2 + f(x)]dx = 2x + cos x + C.",
+      "∫[2 + f(x)]dx = 2x − sin x + C."
+     ],
+     "ans": 1,
+     "exp": "∫2dx = 2x và ∫f(x)dx = sin x + C nên tích phân của tổng là 2x + sin x + C."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Cặp số nào sau đây là nghiệm của hệ bất phương trình { x + y − 2 < 0 ; x − y + 2 > 0 } ?",
+     "opts": [
+      "(−3; 0).",
+      "(0; 3).",
+      "(1; 2).",
+      "(1; 0)."
+     ],
+     "ans": 3,
+     "exp": "Thay (1; 0): 1 + 0 − 2 = −1 < 0 và 1 − 0 + 2 = 3 > 0, thỏa cả hai bất phương trình. Các cặp còn lại không thỏa."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Hàm số F(x) = 5x³ là một nguyên hàm của hàm số nào sau đây?",
+     "opts": [
+      "f₄(x) = 5x⁴.",
+      "f₁(x) = 5x⁴/4.",
+      "f₃(x) = 15x².",
+      "f₂(x) = 5x²."
+     ],
+     "ans": 2,
+     "exp": "F′(x) = (5x³)′ = 15x² nên F là một nguyên hàm của f₃(x) = 15x²."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Cho hai biến cố độc lập A và B có xác suất thỏa mãn P(A) = 0,3 và P(B) = 0,6. Giá trị của P(AB) bằng",
+     "opts": [
+      "0,5.",
+      "0,9.",
+      "0,3.",
+      "0,18."
+     ],
+     "ans": 3,
+     "exp": "Hai biến cố độc lập nên P(AB) = P(A)·P(B) = 0,3 × 0,6 = 0,18."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Trong không gian với hệ tọa độ Oxyz, cho hai điểm A(2; 3; 1) và B(4; 1; 1). Vectơ AB có tọa độ là",
+     "opts": [
+      "(6; 4; 2).",
+      "(2; −2; 0).",
+      "(3; 2; 1).",
+      "(−2; 2; 0)."
+     ],
+     "ans": 1,
+     "exp": "AB = (4 − 2; 1 − 3; 1 − 1) = (2; −2; 0)."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Cho hàm số y = (ax + b)/(cx + d) (c ≠ 0, ad − bc ≠ 0) có bảng biến thiên như sau. Trên các khoảng (−∞; 1) và (1; +∞), y′ > 0. Trên (−∞; 1) hàm số tăng từ −2 (khi x → −∞) lên +∞ (khi x → 1⁻). Trên (1; +∞) hàm số tăng từ −∞ (khi x → 1⁺) lên −2 (khi x → +∞). Đường tiệm cận đứng của đồ thị hàm số đã cho có phương trình là",
+     "opts": [
+      "y = 1.",
+      "y = −2.",
+      "x = 1.",
+      "x = −2."
+     ],
+     "ans": 2,
+     "exp": "Khi x → 1 thì y → ±∞ nên đường thẳng x = 1 là tiệm cận đứng. (y = −2 là tiệm cận ngang.)"
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Cho hình lập phương ABCD.A′B′C′D′. Vectơ nào sau đây bằng vectơ AD?",
+     "opts": [
+      "CD.",
+      "AA′.",
+      "B′C′.",
+      "AB."
+     ],
+     "ans": 2,
+     "exp": "Trong hình lập phương, AD và BC là hai cạnh song song, cùng hướng, cùng độ dài; BC cũng bằng B′C′. Vậy B′C′ = AD."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Cho cấp số cộng (uₙ) có u₁ = −2 và công sai d = 3. Giá trị của u₂ bằng",
+     "opts": [
+      "−5.",
+      "−1.",
+      "1.",
+      "−6."
+     ],
+     "ans": 2,
+     "exp": "u₂ = u₁ + d = −2 + 3 = 1."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Cho cấp số nhân (uₙ) có số hạng đầu u₁ và công bội q với u₁ ≠ 0, q > 1. Số hạng u₃ là",
+     "opts": [
+      "u₃ = u₁ + 3q.",
+      "u₃ = u₁·q³.",
+      "u₃ = u₁ + 2q.",
+      "u₃ = u₁·q²."
+     ],
+     "ans": 3,
+     "exp": "Số hạng tổng quát uₙ = u₁·qⁿ⁻¹ nên u₃ = u₁·q²."
+    },
+    {
+     "type": "mcq",
+     "lv": "Thông hiểu",
+     "pts": 0.25,
+     "q": "Khảo sát thời gian (đơn vị: phút) học trực tuyến trong một ngày của 42 học sinh, người ta thu được mẫu số liệu ghép nhóm sau: [10; 20): 5 học sinh; [20; 30): 7; [30; 40): 15; [40; 50): 6; [50; 60): 5; [60; 70): 4. Trung vị của mẫu số liệu trên thuộc nhóm nào sau đây?",
+     "opts": [
+      "[30; 40).",
+      "[40; 50).",
+      "[50; 60).",
+      "[20; 30)."
+     ],
+     "ans": 0,
+     "exp": "Có 42 học sinh nên trung vị nằm giữa giá trị thứ 21 và thứ 22. Số học sinh tích lũy: 5; 12; 27;… Vì 12 < 21 ≤ 27 nên trung vị thuộc nhóm [30; 40)."
+    },
+    {
+     "type": "mcq",
+     "lv": "Nhận biết",
+     "pts": 0.25,
+     "q": "Nghiệm của phương trình log₃(3x) = 2 là",
+     "opts": [
+      "x = 2/3.",
+      "x = 8/3.",
+      "x = 3.",
+      "x = 2."
+     ],
+     "ans": 2,
+     "exp": "log₃(3x) = 2 ⇔ 3x = 3² = 9 ⇔ x = 3."
+    },
+    {
+     "type": "tf",
+     "lv": "Thông hiểu",
+     "pts": 1,
+     "q": "Cho hàm số f(x) = (1/3)x³ − 2x² + 3x + 8.",
+     "items": [
+      "Đạo hàm của hàm số đã cho là f′(x) = x² − 4x + 3.",
+      "Phương trình f′(x) = 0 có tập nghiệm là S = {1; 3}.",
+      "Hàm số đã cho nghịch biến trên khoảng (1; 3).",
+      "Giá trị cực tiểu của hàm số đã cho bằng 28/3."
+     ],
+     "tfans": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "exp": "f′(x) = x² − 4x + 3 = 0 ⇔ x = 1 hoặc x = 3. f′ < 0 trên (1; 3) nên hàm nghịch biến trên (1; 3). Hàm đạt cực đại tại x = 1 (f(1) = 28/3) và cực tiểu tại x = 3 với f(3) = 9 − 18 + 9 + 8 = 8, nên ý d sai."
+    },
+    {
+     "type": "tf",
+     "lv": "Vận dụng",
+     "pts": 1,
+     "q": "Trong không gian xét hệ tọa độ Oxyz có một đơn vị dài trên các trục tương ứng với 10 mét trên thực tế. Một mục tiêu cần được bảo vệ có vị trí ở gốc tọa độ O. Người ta thiết lập một vành đai bảo vệ quanh mục tiêu theo một đường tròn tâm O có bán kính bằng 6 đơn vị (tương ứng 60 mét trên thực tế) nằm trong mặt phẳng (Oxy). Một máy bay không người lái (được coi như một hạt) bay theo một đường thẳng từ vị trí M(2; 11; 3) đến vị trí N(14; 2; 3). Tại mỗi vị trí của máy bay, khoảng cách từ máy bay đến vành đai bảo vệ là độ dài ngắn nhất của các đoạn thẳng nối từ vị trí đó đến một điểm bất kì trên vành đai.",
+     "items": [
+      "MN = (12; −9; 0).",
+      "Phương trình tham số của đường thẳng MN là x = 2 + 4t, y = 11 − 3t, z = 0 với t ∈ ℝ.",
+      "Trong quá trình bay từ M đến N, khoảng cách ngắn nhất từ máy bay đến vành đai bảo vệ là 100 mét.",
+      "Trong quá trình bay từ M đến N, khoảng cách từ máy bay đến vành đai bảo vệ là ngắn nhất khi máy bay ở vị trí có tọa độ (6; 8; 3)."
+     ],
+     "tfans": [
+      true,
+      false,
+      false,
+      true
+     ],
+     "exp": "a) MN = (14 − 2; 2 − 11; 3 − 3) = (12; −9; 0). b) Đường thẳng MN đi qua M(2; 11; 3) nên z = 3, không phải z = 0. c)–d) Điểm trên MN: (2 + 4t; 11 − 3t; 3), t ∈ [0; 1]. Khoảng cách tới O trong mặt phẳng Oxy là ρ = √((2 + 4t)² + (11 − 3t)²), nhỏ nhất khi t = 1 (điểm (6; 8; 3)) và ρ = 10. Khi đó máy bay cách vành đai √((10 − 6)² + 3²) = 5 đơn vị = 50 mét, không phải 100 mét. Vậy c sai, d đúng."
+    },
+    {
+     "type": "tf",
+     "lv": "Vận dụng",
+     "pts": 1,
+     "q": "Nhằm đưa ra cảnh báo sớm về tình trạng sức khỏe của cư dân, người ta sử dụng một ứng dụng trí tuệ nhân tạo để sàng lọc nguy cơ mắc bệnh dựa trên hồ sơ y tế được lưu trữ. Khi phát hiện nguy cơ mắc bệnh, ứng dụng này sẽ gửi cảnh báo để giúp người dân đi khám bệnh kịp thời. Người ta dùng ứng dụng này để thử nghiệm hồ sơ y tế của 10000 người như sau: Có 1000 người nhận được cảnh báo và 9000 người còn lại không nhận được cảnh báo từ ứng dụng. Trong số 1000 người nhận được cảnh báo thì có 600 người có bệnh và 400 người không có bệnh. Trong số 9000 người không nhận được cảnh báo thì có 200 người có bệnh và 8800 người không có bệnh. Chọn ngẫu nhiên một người trong số 10000 người nói trên.",
+     "items": [
+      "Xác suất để người đó không nhận được cảnh báo từ ứng dụng bằng 0,9.",
+      "Xác suất để người đó không có bệnh, biết rằng người đó không nhận được cảnh báo từ ứng dụng, lớn hơn 0,97.",
+      "Xác suất để người đó không có bệnh bằng 0,9.",
+      "Xác suất để người đó không nhận được cảnh báo từ ứng dụng, biết rằng người đó không có bệnh, lớn hơn 0,95."
+     ],
+     "tfans": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "exp": "a) 9000/10000 = 0,9. b) 8800/9000 ≈ 0,978 > 0,97. c) Số người không có bệnh là 400 + 8800 = 9200 nên xác suất là 0,92 ≠ 0,9. d) 8800/9200 ≈ 0,957 > 0,95."
+    },
+    {
+     "type": "tf",
+     "lv": "Vận dụng",
+     "pts": 1,
+     "q": "Một hệ thống pin năng lượng mặt trời gồm các tấm pin được kết nối với một bộ lưu trữ điện. Trong thời gian mặt trời chiếu sáng của một ngày, năng lượng điện thu được từ các tấm pin được lưu trong bộ lưu trữ điện. Gọi F(t) là năng lượng điện (kWh) lưu trữ được kể từ thời điểm hệ thống bắt đầu hoạt động đến thời điểm t, trong đó t là thời gian tính theo giờ (0 ≤ t ≤ 12) và thời điểm hệ thống bắt đầu hoạt động ứng với t = 0. Biết rằng F(0) = 0. Tốc độ lưu trữ năng lượng điện (kW) của hệ thống này là hàm số f(t) = F′(t) với 0 ≤ t ≤ 12. Số liệu ghi nhận được ở một ngày cụ thể trong năm cho thấy f(t) = −0,15t² + 1,8t với 0 ≤ t ≤ 12.",
+     "items": [
+      "F(t) = −0,05t³ + 0,9t² với 0 ≤ t ≤ 12.",
+      "Năng lượng điện (kWh) lưu trữ được kể từ thời điểm t = a đến thời điểm t = b (0 ≤ a < b ≤ 12) là ∫ₐᵇ f(t)dt.",
+      "Năng lượng điện lưu trữ được kể từ thời điểm t = 1 đến thời điểm t = 5 nhỏ hơn 15,3 kWh.",
+      "Năng lượng điện lưu trữ được kể từ thời điểm t = 1 đến thời điểm t = 9 gấp hai lần năng lượng điện lưu trữ được kể từ thời điểm t = 1 đến thời điểm t = 5."
+     ],
+     "tfans": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "exp": "a) F(t) = ∫f(t)dt với F(0) = 0 cho F(t) = −0,05t³ + 0,9t². b) Năng lượng lưu trữ từ a đến b là F(b) − F(a) = ∫ₐᵇ f(t)dt. c) F(5) − F(1) = 16,25 − 0,85 = 15,4 > 15,3. d) F(9) − F(1) = 36,45 − 0,85 = 35,6, còn 2 × 15,4 = 30,8 nên không gấp hai lần."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng cao",
+     "pts": 0.5,
+     "q": "Một khung hình trang trí có dạng một đa giác đều 12 cạnh A₁A₂…A₁₂ được gắn cố định trên một tấm ván. Bạn Dũng có 12 bóng đèn gồm bốn bóng màu đỏ và tám bóng màu xanh, có công suất đôi một khác nhau. Bạn Dũng lắp ngẫu nhiên 12 bóng đèn trên vào 12 đỉnh A₁, A₂, …, A₁₂ sao cho mỗi đỉnh có đúng một bóng đèn. Gọi P là xác suất để mỗi hình vuông (có bốn đỉnh là các đỉnh của đa giác đã cho) đều có ít nhất một bóng đèn màu đỏ. Giá trị của 4565P bằng bao nhiêu?",
+     "ans": "2656",
+     "exp": "Đa giác đều 12 đỉnh có 3 hình vuông đôi một không chung đỉnh (A₁A₄A₇A₁₀, A₂A₅A₈A₁₁, A₃A₆A₉A₁₂), chia 12 đỉnh thành 3 nhóm 4 đỉnh. Cần 4 bóng đỏ rơi vào 3 nhóm, mỗi nhóm ít nhất 1: dạng (2; 1; 1) có 3 cách chọn nhóm chứa 2 bóng, mỗi cách có C(4,2)·4·4 = 96 cách chọn vị trí. Số cách chọn vị trí bóng đỏ thỏa mãn là 3 × 96 = 288, tổng cách là C(12,4) = 495. P = 288/495 nên 4565P = 4565 × 288/495 = 2656."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.5,
+     "q": "Cho hình lập phương ABCD.MNPQ có cạnh bằng 14. Gọi E là trung điểm của đoạn thẳng AB. Khoảng cách từ điểm P đến mặt phẳng (MED) bằng bao nhiêu (không làm tròn kết quả các phép tính trung gian, chỉ làm tròn kết quả cuối cùng đến hàng phần mười)?",
+     "ans": "17,1",
+     "exp": "Chọn hệ tọa độ A(0; 0; 0), B(14; 0; 0), D(0; 14; 0), M(0; 0; 14). Khi đó C(14; 14; 0), P(14; 14; 14), E(7; 0; 0). Mặt phẳng (MED): x/7 + y/14 + z/14 = 1 ⇔ 2x + y + z − 14 = 0. d(P, (MED)) = |28 + 14 + 14 − 14|/√6 = 42/√6 ≈ 17,1."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.5,
+     "q": "Một công ty nông sản có công suất chế biến không quá 180 tấn nguyên liệu một tháng. Nếu công ty chế biến x tấn nguyên liệu trong một tháng (1 ≤ x ≤ 180) thì chi phí sản xuất và doanh thu lần lượt là C(x) = 0,002x³ + 30x + 20 (triệu đồng) và R(x) = 90x (triệu đồng). Lợi nhuận lớn nhất mà công ty đạt được trong một tháng là bao nhiêu triệu đồng?",
+     "ans": "3980",
+     "exp": "Lợi nhuận L(x) = R(x) − C(x) = −0,002x³ + 60x − 20. L′(x) = −0,006x² + 60 = 0 ⇔ x = 100. So sánh L(1), L(100), L(180): lớn nhất tại x = 100, L(100) = −2000 + 6000 − 20 = 3980 (triệu đồng)."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng cao",
+     "pts": 0.5,
+     "q": "Trong một trò chơi bạn Bình cần vượt qua một thử thách. Theo yêu cầu của thử thách, Bình cần điền tất cả 15 số thuộc tập hợp {1; 2; 3; 4; 5; 6; 7; 8; 9; 11; 12; 13; 16; 17; 21} vào 15 ô vuông trong hình dưới thỏa mãn đồng thời ba điều kiện sau: Mỗi ô điền đúng một số và mỗi số chỉ được sử dụng một lần; Hiệu hai số ở hai ô bất kì khác nhau trên cùng một hàng không chia hết cho 5; Hiệu hai số ở hai ô bất kì khác nhau trên cùng một cột không chia hết cho 5. Hình gồm 5 hàng và 5 cột xếp thành bậc thang: hàng 1 (dưới cùng) có 5 ô ở các cột 1 đến 5; hàng 2 có 4 ô ở các cột 1 đến 4; hàng 3 có 3 ô ở các cột 1 đến 3; hàng 4 có 2 ô ở các cột 1, 2; hàng 5 có 1 ô ở cột 1. Hai cách điền gọi là giống nhau nếu số điền ở mỗi ô tương ứng trong 15 ô là giống nhau (không tính đến thứ tự điền các số vào 15 ô vuông). Gọi H là số cách điền khác nhau để bạn Bình vượt qua được thử thách. Giá trị của H/10 bằng bao nhiêu?",
+     "ans": "3456",
+     "exp": "Xét số dư khi chia cho 5: dư 1 có 5 số, dư 2 có 4 số, dư 3 có 3 số, dư 4 có 2 số, dư 0 có 1 số. Hai số cùng hàng (hoặc cùng cột) phải khác số dư. Hàng 1 có 5 ô nên dùng đủ 5 loại số dư; các ô tiếp theo buộc phải điền sao cho mỗi loại số dư xuất hiện đúng 5, 4, 3, 2, 1 lần, và chỉ có đúng một cách xếp các loại số dư vào bậc thang. Sau đó hoán vị các số cùng số dư: 5!·4!·3!·2!·1! = 34560 cách. Vậy H = 34560 và H/10 = 3456."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng",
+     "pts": 0.5,
+     "q": "Một nông trại cung cấp rau quả cho siêu thị A với số liệu bán hàng của bốn ngày trong tuần được ghi lại trong bảng sau (số ki-lô-gam rau muống, bí xanh, cà chua và tổng số tiền, đơn vị nghìn đồng): Thứ Tư: 19; 15; 10; 615. Thứ Năm: 20; 12; 8; 540. Thứ Sáu: 25; 12; 7; 570. Thứ Bảy: 50; 30; 20; ?. Biết rằng đơn giá theo ki-lô-gam của mỗi loại rau quả trong bảng trên là không đổi. Tổng số tiền nông trại thu được ở ngày thứ Bảy từ ba loại rau quả trên khi cung cấp cho siêu thị A là bao nhiêu nghìn đồng?",
+     "ans": "1350",
+     "exp": "Gọi đơn giá rau muống, bí xanh, cà chua là a, b, c (nghìn đồng/kg). Giải hệ 19a + 15b + 10c = 615; 20a + 12b + 8c = 540; 25a + 12b + 7c = 570 được a = 10, b = 15, c = 20. Thứ Bảy: 50·10 + 30·15 + 20·20 = 1350 (nghìn đồng)."
+    },
+    {
+     "type": "short",
+     "lv": "Vận dụng cao",
+     "pts": 0.5,
+     "q": "Để chế tạo một hạt cườm, người ta lấy một khối vật thể có dạng một khối tròn xoay được tạo thành khi quay hình phẳng giới hạn bởi trục Ox và nửa trên của elip x²/1,5² + y²/1² = 1 (một đơn vị dài trên mỗi trục tọa độ tương ứng với một xăng-ti-mét trong thực tế) quanh trục Ox; sau đó khoan dọc theo trục xoay. Lỗ khoan có dạng hình trụ với bán kính 0,1 cm và có trục nằm trên trục xoay. Phần còn lại sau khi khoan là hạt cườm, có dạng một khối tròn xoay. Thể tích của hạt cườm đó bằng bao nhiêu xăng-ti-mét khối (không làm tròn kết quả các phép tính trung gian, chỉ làm tròn kết quả cuối cùng đến hàng phần trăm)?",
+     "ans": "6,19",
+     "exp": "Hạt cườm là phần của khối tròn xoay có y ≥ 0,1. Giao điểm của elip với y = 0,1 có hoành độ ±x₀ với x₀ = 1,5·√(1 − 0,01) ≈ 1,4925. Thể tích V = π∫ từ −x₀ đến x₀ của (y² − 0,1²)dx = π∫(0,99 − x²/2,25)dx = π[0,99·2x₀ − 2x₀³/(3·2,25)] ≈ 6,19 cm³."
+    }
+   ]
+  }
+ ]
+}
