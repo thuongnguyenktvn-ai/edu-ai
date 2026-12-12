@@ -78,7 +78,7 @@ h1{font-size:22px;margin:0 0 4px}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
 .opt:hover{background:var(--brand-l)}
 .opt input{margin-top:4px}
-.qimg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
+.qimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
 .tfrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
 .tfrow .tfc{display:flex;gap:12px;flex:none}
 .tfrow label{cursor:pointer;white-space:nowrap}
@@ -277,7 +277,7 @@ function answered(q, a) {
 }
 const blankAns = q => { const t = qType(q); return t === "tf" ? [null, null, null, null] : t === "short" ? "" : -1; };
 const qPts = q => (q.pts > 0 ? q.pts : 1);
-const imgHtml = q => q.img ? '<img class="qimg" src="/img/' + encodeURIComponent(q.img) + '" alt="Hình minh họa câu hỏi">' : "";
+const imgHtml = q => q.img ? '<img class="qimg" src="/img/' + encodeURIComponent(q.img) + '" alt="Hình minh họa câu hỏi" onerror="this.outerHTML=\'<div class=&quot;meta&quot; style=&quot;color:var(--bad)&quot;>(Chưa tải được hình của câu này, hãy báo người quản trị web.)</div>\'">' : "";
 const yn = v => v === true ? "Đúng" : v === false ? "Sai" : "chưa chọn";
 
 function setNav(name) {
