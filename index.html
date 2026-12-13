@@ -151,9 +151,8 @@ html[data-fs="2"] main{zoom:1.15}
 html[data-fs="3"] main{zoom:1.3}
 @media(max-width:600px){
   .head{padding:8px 12px}
-  nav{flex-wrap:nowrap;overflow-x:auto;width:100%;order:3;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  nav::-webkit-scrollbar{display:none}
-  nav button{white-space:nowrap;min-height:44px}
+  nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;order:3}
+  nav button{white-space:nowrap;min-height:44px;padding:8px 6px}
   main{padding:16px 12px 60px}
   header{position:static}
   .bar{top:0}
