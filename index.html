@@ -224,6 +224,50 @@ html:not([data-theme="dark"]) .card .btn.start{color:#fff}
 @keyframes pb{0%{margin-left:-30%}100%{margin-left:100%}}
 @media(prefers-reduced-motion:reduce){.spin,.pbar i{animation:none}.pbar i{width:100%;opacity:.5}}
 @media(max-width:600px){.hero2{padding:20px 16px 18px}.hero2 h1{font-size:28px}.offr{flex-wrap:wrap}.offr .btn{width:100%}}
+
+/* ===== Giao diện v3: trang làm bài và kết quả ===== */
+.xhead{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;color:var(--muted);margin:0 0 12px}
+.xhead .tag{background:var(--brand-l);color:var(--navy)}
+.bar{flex-wrap:wrap;gap:8px;row-gap:6px}
+.bar .bl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
+.bar .pb{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar .pb i{display:block;height:100%;width:0;background:var(--brand);border-radius:999px;transition:width .25s}
+.bar .time{font-variant-numeric:tabular-nums;font-size:18px}
+.bar .btn{min-height:40px;padding:6px 14px}
+.qnav,.rmap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.qsep{flex-basis:100%;font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
+.qn{min-width:38px;height:38px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.qn:hover{border-color:var(--brand)}
+.qn.on{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.qn.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.qn.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.qn.part{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.qn.blank{background:var(--bg);color:var(--muted);border-style:dashed}
+.q{scroll-margin-top:84px;position:relative}
+.q .qh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.q .qn2{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:var(--brand-l);color:var(--navy);font-weight:800}
+.q.done{border-left:5px solid var(--brand)}
+.q .opt{transition:background .12s,border-color .12s}
+.opt>span b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:var(--brand-l);color:var(--navy);margin-right:6px;font-size:13px}
+.opt:has(input:checked)>span b{background:var(--brand);color:var(--onbrand)}
+.opt.right>span b{background:var(--ok);color:#fff}
+.opt.wrong>span b{background:var(--bad);color:#fff}
+.q.ok{border-left:5px solid var(--ok)}.q.bad{border-left:5px solid var(--bad)}.q.part{border-left:5px solid var(--warn)}.q.blank{border-left:5px solid var(--line)}
+.score2{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--rc,var(--brand)) calc(var(--p)*1%),var(--line) 0)}
+.ring>div{width:104px;height:104px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:34px;line-height:1;color:var(--navy)}.ring span{font-size:12px;color:var(--muted)}
+.score2 .si{flex:1;min-width:200px}
+.score2 h2{margin:0 0 4px;font-size:20px;color:var(--navy)}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.counts span{padding:4px 10px;border-radius:999px;font-weight:600;font-size:13.5px}
+.counts .c1{background:var(--okbg);color:var(--ok)}.counts .c2{background:var(--badbg);color:var(--bad)}.counts .c3{background:var(--bg);color:var(--muted);border:1px solid var(--line)}.counts .c4{background:var(--warnbg);color:var(--warn)}
+.rbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.rbox .lvrow:first-of-type{margin-top:4px}
+.rfilter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+#rlist.onlybad .q.ok,#rlist.onlybad .rhead{display:none}
+.stats .stat b{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.q{scroll-margin-top:70px}.ring{width:112px;height:112px}.ring>div{width:88px;height:88px}.ring b{font-size:28px}.bar .time{font-size:16px}}
 @media print{
   @page{size:A4;margin:14mm}
   body{background:#fff;color:#000;font-size:12pt;line-height:1.45}
@@ -429,6 +473,11 @@ function ctxHtml(e, i, cls) {
   const label = nums.length > 2 ? "câu " + nums[0] + " đến " + nums[nums.length - 1] : "câu " + nums.join(" và ");
   return '<div class="' + cls + '"><i>Nội dung ' + label + ':</i> ' + esc(q.ctx) + '</div>' + imgHtml({ img: q.ctxImg });
 }
+function navSep(e, i) {
+  if (!e.official) return "";
+  const t = qType(e.questions[i]);
+  return i > 0 && qType(e.questions[i - 1]) === t ? "" : '<span class="qsep">Phần ' + PART_NAME[t] + '</span>';
+}
 const yn = v => v === true ? "Đúng" : v === false ? "Sai" : "chưa chọn";
 
 function setNav(name) {
@@ -625,11 +674,12 @@ function startExam(id) {
   setNav("list");
   app.innerHTML =
     '<h1>' + esc(e.title) + '</h1>' +
-    '<p class="sub">' + esc(e.subject) + ' · ' + e.questions.length + ' câu · ' + e.minutes + ' phút</p>' +
-    '<div class="bar"><span id="prog"></span><span class="time" id="time"></span></div>' +
+    '<div class="xhead"><span class="tag">' + esc(e.subject) + '</span><span>' + e.questions.length + ' câu</span><span>' + e.minutes + ' phút</span></div>' +
+    '<div class="bar"><div class="bl"><span id="prog"></span><span class="pb"><i id="pfill"></i></span></div><span class="time" id="time"></span><button class="btn" data-submit="1">Nộp bài</button></div>' +
+    '<div class="qnav" id="qnav">' + e.questions.map((q, i) => navSep(e, i) + '<button class="qn" data-goq="q-' + i + '" aria-label="Đến câu ' + qNum(e, i) + '">' + qNum(e, i) + '</button>').join("") + '</div>' +
     e.questions.map((q, i) =>
       partHeadHtml(e, i, "sect") + ctxHtml(e, i, "exp") +
-      '<div class="q"><div><b>Câu ' + qNum(e, i) + '.</b><span class="lv">' + esc(q.lv) + '</span>' + (qType(q) === "tf" ? '<span class="lv">Đúng/sai</span>' : qType(q) === "short" ? '<span class="lv">Trả lời ngắn</span>' : '') + '</div>' +
+      '<div class="q" id="q-' + i + '"><div class="qh"><span class="qn2">' + qNum(e, i) + '</span><span class="lv">' + esc(q.lv) + '</span>' + (qType(q) === "tf" ? '<span class="lv">Đúng/sai</span>' : qType(q) === "short" ? '<span class="lv">Trả lời ngắn</span>' : '') + '</div>' +
       '<p>' + esc(q.q) + '</p>' + imgHtml(q) + answerInputHtml(q, i) + '</div>').join("") +
     '<div class="actions"><button class="btn" data-submit="1">Nộp bài</button>' +
     '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="de">In đề trắng (không đáp án)</button>' +
@@ -645,6 +695,13 @@ function updateBar() {
   const done = state.exam.questions.filter((q, i) => answered(q, state.answers[i])).length;
   const p = document.getElementById("prog"), t = document.getElementById("time");
   if (p) p.textContent = "Đã làm " + done + "/" + state.answers.length;
+  const pf = document.getElementById("pfill"); if (pf) pf.style.width = Math.round(done / state.answers.length * 100) + "%";
+  state.exam.questions.forEach((q, i) => {
+    const ok = answered(q, state.answers[i]);
+    const n = document.querySelector('[data-goq="q-' + i + '"]'), c = document.getElementById("q-" + i);
+    if (n) n.classList.toggle("on", ok);
+    if (c) c.classList.toggle("done", ok);
+  });
   if (t) { t.textContent = "⏱ " + fmt(state.left); t.classList.toggle("low", state.left <= 60); }
 }
 function finish(auto) {
@@ -718,7 +775,8 @@ function resultQHtml(q, i, mine) {
     body = q.opts.map((o, j) => '<div class="opt' + (j === q.ans ? " right" : (j === mine ? " wrong" : "")) + '"><span><b>' + "ABCD"[j] + '.</b> ' + esc(o) + (j === q.ans ? " ✓" : "") + '</span></div>').join("");
   }
   const e = state.exam;
-  return partHeadHtml(e, i, "sect") + ctxHtml(e, i, "exp") + '<div class="q"><div><b>Câu ' + qNum(e, i) + '.</b><span class="lv">' + esc(q.lv) + '</span> ' + badge + '</div>' +
+  const cls = c === 1 ? "ok" : !answered(q, mine) ? "blank" : c > 0 ? "part" : "bad";
+  return '<div class="rhead">' + partHeadHtml(e, i, "sect") + ctxHtml(e, i, "exp") + '</div><div class="q ' + cls + '" id="r-' + i + '"><div class="qh"><span class="qn2">' + qNum(e, i) + '</span><span class="lv">' + esc(q.lv) + '</span> ' + badge + '</div>' +
     '<p>' + esc(q.q) + '</p>' + imgHtml(q) + body + '<div class="exp"><b>Lời giải:</b> ' + esc(q.exp || "(chưa có lời giải)") + '</div></div>';
 }
 function showResult() {
@@ -739,14 +797,24 @@ function showResult() {
     return '<div class="lvrow"><span class="name">' + l + '</span><span class="track"><span class="fill" style="display:block;width:' + pct + '%"></span></span><span>' + v.r + '/' + v.t + '</span></div>';
   }).join("");
   const weak = LEVELS.filter(l => byLv[l] && byLv[l].r < byLv[l].t);
+  const st = { ok: 0, bad: 0, part: 0, blank: 0 };
+  const cl = e.questions.map((q, i) => { const c = credit(q, A[i]); const k = c === 1 ? "ok" : !answered(q, A[i]) ? "blank" : c > 0 ? "part" : "bad"; st[k]++; return k; });
+  const verdict = score >= 8 ? "Rất tốt" : score >= 6.5 ? "Khá tốt" : score >= 5 ? "Đạt yêu cầu" : "Cần ôn thêm";
+  const rc = score >= 8 ? "var(--ok)" : score >= 5 ? "var(--brand)" : "var(--warn)";
+  const secs = Math.max(0, e.minutes * 60 - state.left);
+  const cmp = prev ? (score > prev.score ? 'Tăng ' + Number((score - prev.score).toFixed(2)) + ' điểm so với lần trước (' + prev.score + ').' : score < prev.score ? 'Giảm ' + Number((prev.score - score).toFixed(2)) + ' điểm so với lần trước (' + prev.score + ').' : 'Bằng lần trước (' + prev.score + ').') : '';
   app.innerHTML =
     '<h1>Kết quả: ' + esc(e.title) + '</h1>' +
-    '<div class="score"><div class="big">' + score + '</div><div class="meta">điểm (thang 10) · đúng hoàn toàn ' + right + '/' + e.questions.length + ' câu' + (prev ? ' · lần trước ' + prev.score + (score > prev.score ? ' (tăng ' + Number((score - prev.score).toFixed(2)) + ')' : score < prev.score ? ' (giảm ' + Number((prev.score - score).toFixed(2)) + ')' : ' (bằng)') : '') + '</div>' +
-    '<div style="margin-top:12px"><b>Kết quả theo mức độ</b>' + lvHtml + '</div>' +
-    '<div class="meta" style="margin-top:8px">' + (weak.length ? 'Cần ôn thêm ở mức: ' + weak.join(", ") + '.' : 'Tuyệt vời, bạn làm đúng hết!') + '</div>' +
-    (e.official ? '<div class="meta" style="margin-top:8px">Điểm tính theo cách chấm của đề thi chính thức; điểm thật của kỳ thi phụ thuộc thang điểm do Bộ quy định.</div>' : '') + '</div>' +
+    '<div class="score2"><div class="ring" style="--p:' + (score * 10) + ';--rc:' + rc + '"><div><b>' + score + '</b><span>/ 10 điểm</span></div></div>' +
+      '<div class="si"><h2>' + verdict + '</h2><div class="meta">' + (cmp ? cmp + ' ' : '') + 'Thời gian làm: ' + Math.max(1, Math.round(secs / 60)) + ' phút.</div>' +
+      '<div class="counts"><span class="c1">Đúng ' + st.ok + '</span><span class="c2">Sai ' + st.bad + '</span>' + (st.part ? '<span class="c4">Đúng một phần ' + st.part + '</span>' : '') + '<span class="c3">Chưa làm ' + st.blank + '</span></div>' +
+      (e.official ? '<div class="meta" style="margin-top:10px">Điểm tính theo cách chấm của đề thi chính thức; điểm thật của kỳ thi phụ thuộc thang điểm do Bộ quy định.</div>' : '') + '</div></div>' +
+    '<div class="rbox"><b>Bản đồ câu hỏi</b><div class="meta" style="margin-bottom:8px">Bấm số câu để xem lời giải.</div><div class="rmap">' + cl.map((k, i) => navSep(e, i) + '<button class="qn ' + k + '" data-goq="r-' + i + '" aria-label="Câu ' + qNum(e, i) + '">' + qNum(e, i) + '</button>').join("") + '</div></div>' +
+    '<div class="rbox"><b>Kết quả theo mức độ</b>' + lvHtml +
+      '<div class="meta" style="margin-top:8px">' + (weak.length ? 'Cần ôn thêm ở mức: ' + weak.join(", ") + '.' : 'Tuyệt vời, bạn làm đúng hết!') + '</div></div>' +
     weakPanelHtml(e, A) +
-    e.questions.map((q, i) => resultQHtml(q, i, A[i])).join("") +
+    '<div class="rfilter"><b>Xem lời giải:</b><button class="chip on" data-rf="all">Tất cả câu</button><button class="chip" data-rf="bad">Chỉ câu sai hoặc chưa làm</button></div>' +
+    '<div id="rlist">' + e.questions.map((q, i) => resultQHtml(q, i, A[i])).join("") + '</div>' +
     '<div class="actions"><button class="btn" data-start="' + esc(e.id) + '">Làm lại</button>' +
     '<button class="btn ghost" data-print="' + esc(e.id) + '" data-pmode="full">In đề kèm đáp án / Lưu PDF</button>' +
     '<button class="btn ghost" data-home="1">Về ngân hàng đề</button></div>';
@@ -1145,6 +1213,11 @@ document.addEventListener("click", ev => {
   } else if (t.dataset.start) {
     if (state.exam && !state.done && !leaveOk()) return;
     startExam(t.dataset.start); window.scrollTo(0, 0);
+  } else if (t.dataset.goq) {
+    const el = document.getElementById(t.dataset.goq); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+  } else if (t.dataset.rf) {
+    const l = document.getElementById("rlist"); if (l) l.classList.toggle("onlybad", t.dataset.rf === "bad");
+    document.querySelectorAll("[data-rf]").forEach(b => b.classList.toggle("on", b === t));
   } else if (t.dataset.submit) finish(false);
   else if (t.dataset.home) { if (leaveOk()) showList(); }
 });
